@@ -29,6 +29,25 @@ const PLAN = [
   ['poster-stage-blue', 'poster-stage-blue.jpg', 'Кадр клипа: ансамбль в голубых костюмах на сцене Музея Победы', null],
   ['poster-stage-brown', 'poster-stage-brown.jpg', 'Кадр клипа: танцоры в коричневых костюмах на сцене', null],
   ['poster-stage-finale', 'poster-stage-finale.jpg', 'Кадр клипа: финальный номер в Музее Победы', null],
+  // первый кадр видео в первом экране (концерт Вячеслава Макарова, ролик из чата с Анной = ролик со стены)
+  ['hero-poster', 'hero-poster.jpg', 'Артисты центра на сцене концерта Вячеслава Макарова', null],
+  // «Прошедшие выступления» — папки Яндекс.Диска от Анны (22–29.11.2026), по три кадра на событие
+  ['makarov-1', 'makarov-8.6.jpg', 'Танцовщицы в красных топах и клетчатых брюках на концерте Вячеслава Макарова', null],
+  ['makarov-2', 'makarov-22.6.jpg', 'Номер в светлых костюмах на концерте Вячеслава Макарова', null],
+  ['makarov-3', 'makarov-10.6.jpg', 'Общий план сцены концерта Вячеслава Макарова', null],
+  ['pyekha-1', 'pyekha-1.webp', 'Стас Пьеха с юными артистами на сцене', null],
+  ['pyekha-2', 'pyekha-2.jpg', 'Коллектив в бело-голубых костюмах со Стасом Пьехой после концерта', null],
+  ['pyekha-3', 'pyekha-3.jpg', 'Девушки в красно-чёрных платьях со Стасом Пьехой на сцене', null],
+  ['valeriya-1', 'valeriya-1.webp', 'Концерт Валерии в Новосибирске: номер с детскими коллективами', null],
+  ['valeriya-2', 'valeriya-2.jpg', 'Коллектив в голубых костюмах за кулисами концерта Валерии', null],
+  ['valeriya-3', 'valeriya-3.webp', 'Народная артистка России Валерия за кулисами', null],
+  ['devyatova-1', 'devyatova-1.jpg', 'Коллектив на сцене концерта Марины Девятовой', null],
+  ['devyatova-2', 'devyatova-2.jpg', 'Девушки в зелёных сарафанах перед концертом Марины Девятовой', null],
+  ['devyatova-3', 'devyatova-3.jpg', 'Коллектив с Мариной Девятовой после концерта', null],
+  ['museum2025-wide', 'museum2025-8464.jpg', 'Музей Победы, «Из Сибири с любовью»: все коллективы на сцене перед зимним экраном', null],
+  ['museum2025-white', 'museum2025-8107.jpg', 'Номер в белых платьях на сцене Музея Победы', null],
+  ['museum2025-brown', 'museum2025-8280.jpg', 'Танцовщицы в коричневых костюмах на сцене Музея Победы', null],
+  ['museum2025-group', 'museum2025-8555.jpg', 'Участники программы «Из Сибири с любовью» после выступления', null],
 ];
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -36,7 +55,8 @@ const entries = [];
 for (const [id, file, alt, crop] of PLAN) {
   let base = sharp(path.join(SRC, file)).rotate();
   if (crop) base = base.extract(crop);
-  const buf = await base.toBuffer();
+  // оригиналы с телефонов бывают 4–6 тыс. px — для сайта хватает 2000
+  const buf = await base.resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).toBuffer();
   const meta = await sharp(buf).metadata();
   const widths = WIDTHS.filter((w) => w < meta.width);
   widths.push(meta.width);

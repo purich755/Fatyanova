@@ -28,6 +28,8 @@ const STOPS = [
   ['10-case-b', '#case', 0.6],
   ['11-stars', '#stars', 0.12],
   ['12-stars-b', '#stars', 0.4],
+  ['12c-past', '.past', 0.0],
+  ['12d-past-b', '.past', 0.55],
   ['13-svc', '#services', 0.05],
   ['14-svc-b', '#services', 0.45],
   ['15-gallery', '#gallery', 0.05],

@@ -4,14 +4,14 @@ import { HERO } from '@/lib/data';
 import { mediaSrc } from '@/components/Photo';
 import Preloader from '@/components/Preloader';
 import Header from '@/components/Header';
-import Curtain from '@/components/Curtain';
+import Hero from '@/components/Hero';
 import ProgramIndex from '@/components/ProgramIndex';
 import NextProgram from '@/components/NextProgram';
 import ProducerWord from '@/components/ProducerWord';
 import StageSteps from '@/components/StageSteps';
 import Ribbon from '@/components/Ribbon';
 import CaseSiberia from '@/components/CaseSiberia';
-import Constellation from '@/components/Constellation';
+import PastShows from '@/components/PastShows';
 import Services from '@/components/Services';
 import ContactSheet from '@/components/ContactSheet';
 import Intermission from '@/components/Intermission';
@@ -21,7 +21,7 @@ import Motion from '@/components/Motion';
 
 export default function Page() {
   // первый кадр сцены — главный кандидат LCP: AVIF с тем же srcset, что у <picture>
-  const hero = HERO.slides[0];
+  const hero = HERO.poster;
   preload(mediaSrc(hero, 800, 'avif'), {
     as: 'image',
     type: 'image/avif',
@@ -37,14 +37,14 @@ export default function Page() {
       <Preloader />
       <Header />
       <main>
-        <Curtain />
+        <Hero />
         <ProgramIndex />
         <NextProgram />
         <ProducerWord />
         <StageSteps />
         <Ribbon id="a" variant="diag" />
         <CaseSiberia />
-        <Constellation />
+        <PastShows />
         <Ribbon id="b" variant="soft" />
         <Services />
         <ContactSheet />

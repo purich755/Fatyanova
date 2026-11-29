@@ -1,5 +1,5 @@
 // Сгенерировано scripts/build-media.mjs — не править руками.
-export type MediaId = 'blue-pair-lift' | 'green-jump' | 'lilac-ribbons' | 'red-headbands' | 'group-cosmonautics' | 'kerchiefs-line' | 'wide-stage-april12' | 'curtain-call' | 'solo-zhuravli' | 'red-gold-pairs' | 'anna-portrait' | 'red-sarafans' | 'poster-stage-blue' | 'poster-stage-brown' | 'poster-stage-finale';
+export type MediaId = 'blue-pair-lift' | 'green-jump' | 'lilac-ribbons' | 'red-headbands' | 'group-cosmonautics' | 'kerchiefs-line' | 'wide-stage-april12' | 'curtain-call' | 'solo-zhuravli' | 'red-gold-pairs' | 'anna-portrait' | 'red-sarafans' | 'poster-stage-blue' | 'poster-stage-brown' | 'poster-stage-finale' | 'hero-poster' | 'makarov-1' | 'makarov-2' | 'makarov-3' | 'pyekha-1' | 'pyekha-2' | 'pyekha-3' | 'valeriya-1' | 'valeriya-2' | 'valeriya-3' | 'devyatova-1' | 'devyatova-2' | 'devyatova-3' | 'museum2025-wide' | 'museum2025-white' | 'museum2025-brown' | 'museum2025-group';
 export type MediaItem = { id: MediaId; w: number; h: number; widths: number[]; alt: string; blur: string };
 export const MEDIA: Record<MediaId, MediaItem> = {
   "blue-pair-lift": {
@@ -195,5 +195,238 @@ export const MEDIA: Record<MediaId, MediaItem> = {
     ],
     "alt": "Кадр клипа: финальный номер в Музее Победы",
     "blur": "data:image/webp;base64,UklGRtoAAABXRUJQVlA4IM4AAAAQBQCdASoQAB0APu1orU2ppqSiMAgBMB2JbACdIE3J/2P+RW4v0/y025W2YSiXzLwAAP68mtH2N+UhrifQvvnv+oWfye1URbdRI3vVIcQSMRyzWLDyI7KDxrc8F1KSmHjYEvgDonijMuNeXukcvqd2Yh/ptCkLHxOfRcr/ttptf6OTbXeyAvQPwJG9mStiruH1Bi1TJr0971yxd8I6xq24yy7LNcpW/X9M1bzJUC7YBAHuXg3XDhbDnbdN2T5EIVcI1RQ/dFR+/1nBSgAAAA=="
+  },
+  "hero-poster": {
+    "id": "hero-poster",
+    "w": 1920,
+    "h": 1080,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "alt": "Артисты центра на сцене концерта Вячеслава Макарова",
+    "blur": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAACwAQCdASoQAAkAA4BaJZwAAudGGefAAP70nI5U554tRrCoGZD/c+kseGSlAgAA"
+  },
+  "makarov-1": {
+    "id": "makarov-1",
+    "w": 1920,
+    "h": 1080,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "alt": "Танцовщицы в красных топах и клетчатых брюках на концерте Вячеслава Макарова",
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoQAAkAA4BaJbAC7ADJ79p2pzAA/u9QKfpRjT2Zv3v81Acz0ApON/7z0sNA3EcS7CJuLGFqM+z/NbhoO4vcR7IFswWFp4DFyxMTmAAA"
+  },
+  "makarov-2": {
+    "id": "makarov-2",
+    "w": 1920,
+    "h": 1080,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "alt": "Номер в светлых костюмах на концерте Вячеслава Макарова",
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoQAAkAA4BaJbACdAD0TWFcFSmAAP7mkFDTFnyknwpTlIFWtkygITLIzfONAfrCj6+se9dDsI8UwyIl/xj8Ci2wm5AAAA=="
+  },
+  "makarov-3": {
+    "id": "makarov-3",
+    "w": 1920,
+    "h": 1080,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "alt": "Общий план сцены концерта Вячеслава Макарова",
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAkAA4BaJYgCdADz4pDgAAD+94JFkUYLXXmmwogmdyXAqN3mpzTtBLG+BPOgp0caLQ8ZBC0SudCtwo1AAA=="
+  },
+  "pyekha-1": {
+    "id": "pyekha-1",
+    "w": 1280,
+    "h": 960,
+    "widths": [
+      480,
+      800,
+      1200,
+      1280
+    ],
+    "alt": "Стас Пьеха с юными артистами на сцене",
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADwAQCdASoQAAwAA4BaJbAC7AD0f/psX7AA/vaVCjRfkjsIO59FxtxFKjfAyG8CTwMgG+x0i1445DxNaEOShkGk2npD+I53CTxPv5Iy3fpgIo+3fb+gvDg+wMDoIob5ACiAAA=="
+  },
+  "pyekha-2": {
+    "id": "pyekha-2",
+    "w": 2000,
+    "h": 1500,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Коллектив в бело-голубых костюмах со Стасом Пьехой после концерта",
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAQCdASoQAAwAA4BaJbACdAEVH0kNAAD+9CXt8cU4LcEdTJiUxthqZDhxXTKn1fjRXPYNMaNnzBA3xyQzFpp730vJiY5MaV5WlYh88LXrMKKLSP1unQiYclSvH3KwAAA="
+  },
+  "pyekha-3": {
+    "id": "pyekha-3",
+    "w": 2000,
+    "h": 1500,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Девушки в красно-чёрных платьях со Стасом Пьехой на сцене",
+    "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoQAAwAA4BaJbACdAEXuwRE8WoAAP7N0JdyqJ5Y1mUTpfs0AMdUrwnI1XSNLu5fC0c4oWJnqPl2TIyr6abka+2k/mLiBUjZ6fFi4YWMnn/N4jTXXcNgAA=="
+  },
+  "valeriya-1": {
+    "id": "valeriya-1",
+    "w": 1024,
+    "h": 576,
+    "widths": [
+      480,
+      800,
+      1024
+    ],
+    "alt": "Концерт Валерии в Новосибирске: номер с детскими коллективами",
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAkAA4BaJbACw7EOwVGoKAD+5S9yS4xzOv0j9jTNSHiQ8+0E/18jXfQbitNLpkn+/XkBxCs9g21gQC4AAA=="
+  },
+  "valeriya-2": {
+    "id": "valeriya-2",
+    "w": 2000,
+    "h": 1500,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Коллектив в голубых костюмах за кулисами концерта Валерии",
+    "blur": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAACQAgCdASoQAAwAA4BaJbACdH8AgpjK4fW71xdvoADONsCqGefGN9k+fgJI+mjrVwZu789jsvip8neueUyHsWPsoNovFKDwhwR2VTVSzpaVH+MJ0DLJL14awZ5nlA37mrU059VvYRuYrkpRcOw9mPZWRvMwAA=="
+  },
+  "valeriya-3": {
+    "id": "valeriya-3",
+    "w": 1280,
+    "h": 960,
+    "widths": [
+      480,
+      800,
+      1200,
+      1280
+    ],
+    "alt": "Народная артистка России Валерия за кулисами",
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQAgCdASoQAAwAA4BaJaACdADOq+k7veqQAP5qKD2+7Njybc2zxiudSKuB2f2jh3DjqN7ccLxuh6bR/upgP/t6SO5vVaDfcBFNsiUSQ4k0YlTZIPVM+8QqljyB1MxhxyAAAA=="
+  },
+  "devyatova-1": {
+    "id": "devyatova-1",
+    "w": 1280,
+    "h": 960,
+    "widths": [
+      480,
+      800,
+      1200,
+      1280
+    ],
+    "alt": "Коллектив на сцене концерта Марины Девятовой",
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoQAAwAA4BaJaACw7EWtf2DdLB6QAD+vJI091dtDvqLNtMrNUGMvl/RqbuxcRvvnSdb+Cwk+ONcGB35CPc6w+AjdGMTyJqouIIM5WjJm5LwzU/cSbCGYIpAAAA="
+  },
+  "devyatova-2": {
+    "id": "devyatova-2",
+    "w": 2000,
+    "h": 1506,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Девушки в зелёных сарафанах перед концертом Марины Девятовой",
+    "blur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQAgCdASoQAAwAA4BaJQBOgMYJh7X6BeWAAPabXqCFr0Z018Shquq8iS9sJPgjGOId/fGvu2ewtNpjawpWAIeaX+64GYqT+EF3PlWrb+xeKI1N8QYSbG3wk1pT4dWWbtfbK0/FwAA="
+  },
+  "devyatova-3": {
+    "id": "devyatova-3",
+    "w": 2000,
+    "h": 1506,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Коллектив с Мариной Девятовой после концерта",
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoQAAwAA4BaJZQAD5DxePt5A3AQAP7vZUJXoC+5TCBYnl+FSrfkBYM6OJpmPKl0HGTE/LhtYGEjTzLac/xLxyYg+F9XomG/X1nseeKgAAA="
+  },
+  "museum2025-wide": {
+    "id": "museum2025-wide",
+    "w": 2000,
+    "h": 1334,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Музей Победы, «Из Сибири с любовью»: все коллективы на сцене перед зимним экраном",
+    "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoQAAsAA4BaJbACdAEHTx9FMVcgAP7vjhxYIg2jCW+DvNi3xe/3byKzdgDNsgLmqS7yR0qniRq3cHAkTcZH9DWg0H0Sv1VnZPSTkgt4T/sSyLWNeVQAAA=="
+  },
+  "museum2025-white": {
+    "id": "museum2025-white",
+    "w": 2000,
+    "h": 1334,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Номер в белых платьях на сцене Музея Победы",
+    "blur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAQCdASoQAAsAA4BaJbACsADJGQkaoAAA/ub5tPnGLogCrjfnmzB8809SZ147mBNOvbsiRDGLwftoUYeEVtVNtUZx14rTCH9+H0knRWieASpUa8zkxVly175JPD0dC12RYPnsR2QAAA=="
+  },
+  "museum2025-brown": {
+    "id": "museum2025-brown",
+    "w": 2000,
+    "h": 1334,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Танцовщицы в коричневых костюмах на сцене Музея Победы",
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABQAgCdASoQAAsAA4BaJbACsOUABfWumqHMGPAA/vaTs6udntpJpktmhHKG3X6BgZS2qE2Ky5sEBsW14KaMg85c7PeJCanBRWqZYfO1LytCIH7Ygh7q0bCd/NHMROCXwAA="
+  },
+  "museum2025-group": {
+    "id": "museum2025-group",
+    "w": 2000,
+    "h": 1334,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Участники программы «Из Сибири с любовью» после выступления",
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwAQCdASoQAAsAA4BaJagCdH8AEpIkBFAA9r6eTB7dwVqO/2zIe5ZVJ+d5ux8m5vWE/AY1z2kInSiNshUVDeXtLuiyMXK1QsO/0dWenlLi4fv7fqGr5HBQKWAtm0wRG5K4AAAA"
   }
 };

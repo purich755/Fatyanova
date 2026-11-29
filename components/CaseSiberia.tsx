@@ -15,6 +15,9 @@ export default function CaseSiberia() {
   const [active, setActive] = useState(0);
   const [burst, setBurst] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  // у каждой программы свои кадры; пин-сцена читает подписи текущей программы
+  const activeRef = useRef(0);
+  activeRef.current = active;
 
   const select = (i: number, focus = false) => {
     if (i === active) return;
@@ -38,6 +41,8 @@ export default function CaseSiberia() {
     const panel = ref.current?.querySelector('.case-panel');
     if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.fromTo(panel.children, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.05, overwrite: 'auto' });
+    // кадры другой программы проявляются, как фото в ванночке
+    gsap.fromTo(ref.current!.querySelectorAll('.cf picture'), { opacity: 0, filter: 'brightness(1.6)' }, { opacity: 1, filter: 'brightness(1)', duration: 0.7, ease: 'power2.out' });
   }, [active]);
 
   useEffect(() => {
@@ -61,7 +66,7 @@ export default function CaseSiberia() {
             const idx = Math.min(frames.length - 1, Math.floor(st.progress * frames.length * 0.999 + 0.15));
             if (count.textContent !== String(idx + 1)) {
               count.textContent = String(idx + 1);
-              cap.textContent = CASE.frames[idx].caption;
+              cap.textContent = CASE.tickets[activeRef.current].frames[idx].caption;
             }
             if (bar) bar.style.transform = `scaleX(${st.progress.toFixed(3)})`;
           },
@@ -113,9 +118,9 @@ export default function CaseSiberia() {
                 >
                   <span className="ticket-main">
                     <span className="mono-sm ticket-k">Программа № {i + 1}</span>
-                    <span className="ticket-date">{tk.date}</span>
+                    <span className="ticket-date">{tk.year}</span>
                     <span className="mono-sm ticket-y">
-                      {tk.year} · {tk.label}
+                      {tk.label}
                     </span>
                   </span>
                   <span className="ticket-stub mono-sm" aria-hidden="true">
@@ -147,9 +152,9 @@ export default function CaseSiberia() {
 
           <div className="case-media">
             <div className="case-frames">
-              {CASE.frames.map((f, i) => (
-                <figure className="cf" key={f.id}>
-                  <Photo id={f.id} sizes="(max-width: 899px) 86vw, 52vw" className="fill" pos={f.id === 'wide-stage-april12' ? '50% 72%' : '50% 45%'} />
+              {t.frames.map((f, i) => (
+                <figure className="cf" key={i}>
+                  <Photo key={f.id} id={f.id} sizes="(max-width: 899px) 86vw, 52vw" className="fill" pos={f.id === 'wide-stage-april12' ? '50% 72%' : '50% 45%'} />
                   <figcaption className="sr-only">{f.caption}</figcaption>
                   <span className="cf-n mono-sm" aria-hidden="true">
                     {String(i + 1).padStart(2, '0')}
@@ -159,12 +164,12 @@ export default function CaseSiberia() {
             </div>
             <div className="case-meta mono-sm" aria-hidden="true">
               <span className="case-count">
-                Кадр <b>1</b> / {CASE.frames.length}
+                Кадр <b>1</b> / {t.frames.length}
               </span>
               <span className="case-bar">
                 <i />
               </span>
-              <span className="case-cap-t">{CASE.frames[0].caption}</span>
+              <span className="case-cap-t">{t.frames[0].caption}</span>
             </div>
             <a href="#next" className="link-u case-next">
               Следующая программа — 2 мая 2027, День Победы <span aria-hidden="true">→</span>

@@ -21,13 +21,13 @@ export const SITE = {
 export const NAV = [
   { label: 'Программа', href: '#program' },
   { label: '2 мая', href: '#next' },
-  { label: 'Звёзды', href: '#stars' },
+  { label: 'Прошедшие', href: '#stars' },
   { label: 'Галерея', href: '#gallery' },
   { label: 'Контакты', href: '#contacts' },
 ];
 
 export const HERO = {
-  kicker: 'Продюсерский центр Анны Фатьяновой · Новосибирск',
+  kicker: ['Продюсерский центр Анны Фатьяновой', 'Новосибирск'],
   // строки заголовка; *слово* — курсив
   title: ['Выводим детей', 'на *главные сцены*', 'страны'],
   // аудитория — в первую очередь руководители коллективов и педагоги (сообщение Анны 16.10.2026)
@@ -35,8 +35,12 @@ export const HERO = {
   cta: 'Обсудить участие',
   // плашка анонса над заголовком
   next: 'Ближайшая программа · 2 мая 2027 · Музей Победы',
-  watch: 'Смотреть выступления',
-  slides: ['blue-pair-lift', 'green-jump'] as MediaId[],
+  nextShort: '2 мая 2027 · Музей Победы',
+  watch: 'Прошедшие выступления',
+  // «на самый первый баннер — не фото, а видео… последнее, с Макаровым» (голосовое Анны 22.11.2026)
+  poster: 'hero-poster' as MediaId,
+  video: { desktop: '/media/video/hero-720.mp4', mobile: '/media/video/hero-480.mp4' },
+  videoLabel: 'Артисты центра на концерте Вячеслава Макарова',
 };
 
 export const VENUES = ['Москва', 'Музей Победы', 'Зал Полководцев', 'Дом учёных', 'Новосибирск', 'Санкт‑Петербург'];
@@ -49,7 +53,7 @@ export const PROGRAM: { n: string; title: string; href: string; page: string; in
   { n: '01', title: 'Слово продюсера', href: '#word', page: '03' },
   { n: '02', title: 'Путь на большую сцену', href: '#path', page: '04' },
   { n: '03', title: 'Из Сибири с любовью', href: '#case', page: '05' },
-  { n: '04', title: 'Танцуем со звёздами', href: '#stars', page: '06' },
+  { n: '04', title: 'Прошедшие выступления', href: '#stars', page: '06' },
   { n: '05', title: 'Что мы делаем', href: '#services', page: '07' },
   { n: '06', title: 'Закулисье и сцена', href: '#gallery', page: '08' },
   { n: '07', title: 'Поклон', href: '#contacts', page: '09' },
@@ -78,31 +82,32 @@ export const STEPS: { title: string; note: string; text: string; photo: MediaId 
   { title: 'Сцена со звёздами', note: '#танцуемсозвездами', text: 'Номера и хореография для концертов артистов эстрады.', photo: 'green-jump' },
 ];
 
+export type Frame = { id: MediaId; caption: string };
 export type Ticket = {
   id: string;
-  date: string;
   year: string;
   label: string;
   facts: { k: string; v: string }[];
   program?: string[];
+  frames: Frame[];
 };
 
 export const CASE = {
   title: ['Из Сибири', '*с любовью*'],
   lead: 'Концертная программа, в которой лучшие детские коллективы Сибири выходят на сцену Музея Победы в Москве.',
   place: 'Москва · Музей Победы на Поклонной горе',
-  frames: [
-    { id: 'wide-stage-april12' as MediaId, caption: 'Зал Полководцев · 12 апреля 2026' },
-    { id: 'lilac-ribbons' as MediaId, caption: 'Номер с лентами · 12 апреля 2026' },
-    { id: 'blue-pair-lift' as MediaId, caption: 'Кадр из выступления · 12 апреля 2026' },
-    { id: 'group-cosmonautics' as MediaId, caption: 'Все участники у экрана · 12 апреля 2026' },
-  ],
   tickets: [
     {
       id: 'nov',
-      date: '16 ноября',
       year: '2025',
       label: 'Первая программа',
+      // папка «Вера Алдонина» на Яндекс.Диске — зимний экран «Из Сибири с любовью»
+      frames: [
+        { id: 'museum2025-wide' as MediaId, caption: 'Музей Победы · 2025 · все коллективы на сцене' },
+        { id: 'museum2025-white' as MediaId, caption: 'Номер в белых платьях · 2025' },
+        { id: 'museum2025-brown' as MediaId, caption: 'Танец в коричневых костюмах · 2025' },
+        { id: 'museum2025-group' as MediaId, caption: 'Участники программы · 2025' },
+      ],
       facts: [
         { k: 'Кто на сцене', v: 'Лучшие вокальные и хореографические коллективы Сибири' },
         { k: 'Что звучало', v: 'Авторские, народные и казачьи песни. Песня «Взлетай» новосибирского автора Александра Церпята' },
@@ -114,9 +119,14 @@ export const CASE = {
     },
     {
       id: 'apr',
-      date: '12 апреля',
       year: '2026',
       label: 'День космонавтики',
+      frames: [
+        { id: 'wide-stage-april12' as MediaId, caption: 'Зал Полководцев · 2026' },
+        { id: 'lilac-ribbons' as MediaId, caption: 'Номер с лентами · 2026' },
+        { id: 'blue-pair-lift' as MediaId, caption: 'Кадр из выступления · 2026' },
+        { id: 'group-cosmonautics' as MediaId, caption: 'Все участники у экрана · 2026' },
+      ],
       facts: [
         { k: 'Где', v: 'Зал Полководцев Музея Победы' },
         { k: 'В рамках', v: 'Всероссийского патриотического конкурса детского и юношеского творчества «Журавли Победы»' },
@@ -126,15 +136,28 @@ export const CASE = {
   ] as Ticket[],
 };
 
-export type Star = { id: string; name: string; fact: string; meta: string; photo: MediaId; x: number; y: number };
+export type Star = { id: string; name: string; title?: string; year?: string; fact: string; past?: string; x: number; y: number };
 
-// x / y — положение звезды на небе (0–100 %)
+// x / y — положение звезды на небе (0–100 %); past — id события в архиве ниже
 export const STARS: Star[] = [
-  { id: 'valeriya', name: 'Валерия', fact: 'Народная артистка России и детские творческие коллективы из Новосибирска и Алтайского края на одной сцене.', meta: '15 марта · Дом учёных · Новосибирск', photo: 'red-gold-pairs', x: 12, y: 62 },
-  { id: 'pyekha', name: 'Стас Пьеха', fact: 'Юбилейный концерт в Новосибирске: артисты центра готовили хореографию к номерам.', meta: 'Юбилейный концерт · Новосибирск', photo: 'red-headbands', x: 33, y: 24 },
-  { id: 'gazmanov', name: 'Олег Газманов', fact: 'Флаг‑шоу на песню «Вперёд, Россия» — Театр танца Андрея Степанова.', meta: 'Флаг‑шоу', photo: 'green-jump', x: 55, y: 54 },
-  { id: 'sukhankina', name: 'Маргарита Суханкина', fact: 'Совместное выступление «Музыка нас связала» — полный зал.', meta: '«Музыка нас связала»', photo: 'kerchiefs-line', x: 74, y: 18 },
-  { id: 'aldonina', name: 'Вера Алдонина', fact: 'Специальный гость программы «Из Сибири с любовью» в Музее Победы.', meta: '16 ноября 2025 · Музей Победы', photo: 'lilac-ribbons', x: 90, y: 66 },
+  { id: 'devyatova', name: 'Марина Девятова', title: 'Заслуженная артистка России', year: '2024', fact: 'Коллективы центра на концерте Марины Девятовой.', past: 'devyatova', x: 8, y: 66 },
+  { id: 'aldonina', name: 'Вера Алдонина', year: '2025', fact: 'Специальный гость программы «Из Сибири с любовью» в Музее Победы.', past: 'museum2025', x: 22, y: 26 },
+  { id: 'valeriya', name: 'Валерия', title: 'Народная артистка России', year: '2026', fact: 'Валерия и детские творческие коллективы из Новосибирска и Алтайского края на одной сцене — Дом учёных.', past: 'valeriya', x: 38, y: 58 },
+  { id: 'pyekha', name: 'Стас Пьеха', year: '2026', fact: 'Юбилейный концерт в Новосибирске: артисты центра готовили хореографию к номерам.', past: 'pyekha', x: 52, y: 18 },
+  { id: 'makarov', name: 'Вячеслав Макаров', title: 'Ведущий шоу «Маска» и «Аватар»', year: '2026', fact: 'Сольный концерт в Новосибирске — наши артисты в номерах программы.', past: 'makarov', x: 66, y: 62 },
+  { id: 'gazmanov', name: 'Олег Газманов', fact: 'Флаг‑шоу на песню «Вперёд, Россия» — Театр танца Андрея Степанова.', x: 80, y: 24 },
+  { id: 'sukhankina', name: 'Маргарита Суханкина', fact: 'Совместное выступление «Музыка нас связала» — полный зал.', x: 92, y: 70 },
+];
+
+// Прошедшие выступления — по три кадра на событие («чтобы у всех было одинаково, три фотографии»), только год
+export type Past = { id: string; year: string; title: string; sub: string; place?: string; photos: [MediaId, MediaId, MediaId] };
+export const PAST: Past[] = [
+  { id: 'makarov', year: '2026', title: 'Вячеслав Макаров', sub: 'Сольный концерт ведущего шоу «Маска» и «Аватар»', place: 'Новосибирск', photos: ['makarov-1', 'makarov-2', 'makarov-3'] },
+  { id: 'museum2026', year: '2026', title: 'Музей Победы · День космонавтики', sub: '«Из Сибири с любовью» в рамках конкурса «Журавли Победы»', place: 'Москва', photos: ['lilac-ribbons', 'blue-pair-lift', 'group-cosmonautics'] },
+  { id: 'pyekha', year: '2026', title: 'Стас Пьеха', sub: 'Юбилейный концерт — хореография к номерам', place: 'Новосибирск', photos: ['pyekha-1', 'pyekha-2', 'pyekha-3'] },
+  { id: 'valeriya', year: '2026', title: 'Валерия', sub: 'Народная артистка России · концерт в Доме учёных', place: 'Новосибирск', photos: ['valeriya-1', 'valeriya-2', 'valeriya-3'] },
+  { id: 'museum2025', year: '2025', title: 'Музей Победы · «Из Сибири с любовью»', sub: 'Специальный гость — Вера Алдонина', place: 'Москва', photos: ['museum2025-white', 'museum2025-brown', 'museum2025-wide'] },
+  { id: 'devyatova', year: '2024', title: 'Марина Девятова', sub: 'Заслуженная артистка России', photos: ['devyatova-1', 'devyatova-2', 'devyatova-3'] },
 ];
 
 // под ключ: «проживание, трансфер, участие в концерте, экскурсия — участникам, педагогам и сопровождающим»,

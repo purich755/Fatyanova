@@ -7,8 +7,8 @@
   --ink: #17151c;
   --ink-soft: #4a4552;
   --ramp: #ffc14d;
-  --velvet: #7a1424;
-  --velvet-deep: #3e0811;
+  /* акцент на бумаге — кобальт синих костюмов (красно-бордовый Анна попросила убрать) */
+  --accent: #2b3b9a;
   --cobalt: #2e4bd6;
   --ribbon: #e7a3c3;
   --ribbon-deep: #b9668d;
@@ -116,7 +116,7 @@ ol {
   outline-offset: 3px;
 }
 .paper :focus-visible {
-  outline-color: var(--velvet);
+  outline-color: var(--accent);
 }
 ::selection {
   background: var(--ramp);

@@ -14,6 +14,8 @@ const playfair = localFont({
   ],
   variable: '--f-playfair',
   display: 'swap',
+  // запасной шрифт с подогнанными метриками — заголовок первого экрана не прыгает при подмене (CLS)
+  adjustFontFallback: 'Times New Roman',
   fallback: ['Georgia', 'serif'],
 });
 const manrope = localFont({ src: './fonts/manrope.woff2', weight: '400 700', variable: '--f-manrope', display: 'swap', fallback: ['system-ui', 'sans-serif'] });
@@ -25,7 +27,8 @@ const plex = localFont({
   variable: '--f-plex',
   display: 'swap',
   preload: false,
-  fallback: ['ui-monospace', 'monospace'],
+  adjustFontFallback: false,
+  fallback: ['Courier New', 'ui-monospace', 'monospace'],
 });
 const marck = localFont({ src: './fonts/marck.woff2', weight: '400', variable: '--f-marck', display: 'swap', preload: false });
 

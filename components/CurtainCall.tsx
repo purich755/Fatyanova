@@ -1,12 +1,11 @@
 'use client';
-// № 10 — «Поклон». Полноэкранный поклон всех участников; в последние ~100vh бархат медленно сходится,
-// оставляя по центру освещённую сцену с контактами. Атласная лента завязывается бантом над кнопками.
+// № 10 — «Поклон». Полноэкранный поклон всех участников; в последние ~100vh свет в зале гаснет —
+// круг прожектора сужается к контактам. Атласная лента завязывается бантом над кнопками.
 import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger, prefersReduced, PIN_QUERY } from '@/lib/gsap';
 import { FINALE, SITE } from '@/lib/data';
 import { lines } from '@/lib/text';
 import Photo from './Photo';
-import { Drapes } from './Curtain';
 
 function Bow() {
   return (
@@ -40,16 +39,12 @@ export default function CurtainCall() {
 
   useEffect(() => {
     const el = ref.current!;
-    const left = el.querySelector<HTMLElement>('.drape--l')!;
-    const right = el.querySelector<HTMLElement>('.drape--r')!;
+    const iris = el.querySelector<HTMLElement>('.cc-iris')!;
     const bowPaths = el.querySelectorAll<SVGPathElement>('.bow path');
     const reduced = prefersReduced();
     el.dataset.live = '1';
     const ctx = gsap.context(() => {
-      if (reduced) {
-        gsap.set([left, right], { scaleX: 0.06 });
-        return;
-      }
+      if (reduced) return;
       gsap.set(bowPaths, { strokeDasharray: 1, strokeDashoffset: 1, fillOpacity: 0 });
       gsap
         .timeline({ scrollTrigger: { trigger: el.querySelector('.cc-panel'), start: 'top 75%', once: true } })
@@ -59,16 +54,13 @@ export default function CurtainCall() {
 
       const mm = gsap.matchMedia();
       mm.add(PIN_QUERY, () => {
-        gsap.set([left, right], { scaleX: 0.04 });
+        // свет в зале гаснет: круг прожектора сужается к контактам (вместо закрывающегося занавеса)
+        const r = { v: 120 };
         const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: '+=100%', pin: el.querySelector('.cc-pin'), scrub: 0.8 } });
-        tl.to([left, right], { scaleX: 0.66, ease: 'power2.inOut', duration: 1 }, 0)
+        tl.to(r, { v: 44, ease: 'power2.inOut', duration: 1, onUpdate: () => iris.style.setProperty('--iris', r.v.toFixed(1) + '%') }, 0)
           .to(el.querySelector('.cc-photo'), { scale: 1.06, ease: 'none', duration: 1 }, 0)
           .to(el.querySelector('.cc-dim'), { opacity: 0.85, ease: 'none', duration: 1 }, 0)
           .fromTo(el.querySelector('.cc-light'), { opacity: 0.4 }, { opacity: 1, ease: 'none', duration: 1 }, 0);
-      });
-      mm.add('(max-width: 899px) and (prefers-reduced-motion: no-preference)', () => {
-        gsap.set([left, right], { scaleX: 0.04 });
-        gsap.to([left, right], { scaleX: 0.14, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom bottom', scrub: true } });
       });
     }, el);
     return () => ctx.revert();
@@ -80,7 +72,7 @@ export default function CurtainCall() {
         <Photo id={FINALE.photo} sizes="100vw" className="fill cc-photo" pos="50% 40%" posMobile="42% 50%" />
         <div className="cc-dim" aria-hidden="true" />
         <div className="cc-light" aria-hidden="true" />
-        <Drapes className="drapes--close" />
+        <div className="cc-iris" aria-hidden="true" />
         <div className="cc-panel">
           <p className="no cc-no">№ 07 · Поклон</p>
           <h2 className="h2 cc-title" id="cc-title">

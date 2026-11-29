@@ -43,17 +43,24 @@ async function run(vp, label, opts = {}) {
   await page.waitForFunction(() => !document.querySelector('.pl'), null, { timeout: 6000 }).catch(() => {});
   ok('прелоадер ушёл', (await page.locator('.pl').count()) === 0, `${Date.now() - t0} мс`);
   await page.waitForTimeout(1800);
-  const drape = await page.evaluate(() => {
-    const r = document.querySelector('.hero .drape--l').getBoundingClientRect();
-    return r.width / innerWidth;
+  const hero = await page.evaluate(() => {
+    const veil = document.querySelector('.hero-veil');
+    const r = veil.getBoundingClientRect();
+    const v = document.querySelector('.hero-video');
+    return { veilBottom: r.bottom, hidden: getComputedStyle(veil).display === 'none', src: v.currentSrc || v.src, drapes: document.querySelectorAll('.drape, .valance').length };
   });
-  ok('занавес раскрыт', drape < 0.08, `ширина кулисы ${(drape * 100).toFixed(1)}%`);
-  const h1 = await page.evaluate(() => {
-    const r = document.querySelector('#hero-title').getBoundingClientRect();
-    const d = document.querySelector('.hero .drape--l').getBoundingClientRect();
-    return { left: r.left, drape: d.right, op: getComputedStyle(document.querySelector('#hero-title .ln, #hero-title .hl') || document.body).opacity };
-  });
-  ok('заголовок не под кулисой', h1.left > h1.drape, `h1 ${h1.left.toFixed(0)} / кулиса ${h1.drape.toFixed(0)}`);
+  ok('шторы убраны', hero.drapes === 0);
+  ok('завеса ушла, сцена открыта', hero.hidden || hero.veilBottom <= 1, `низ завесы ${Math.round(hero.veilBottom)}`);
+  if (!opts.reduced) {
+    await page.waitForTimeout(1500);
+    const vs = await page.evaluate(() => {
+      const v = document.querySelector('.hero-video');
+      return { src: (v.currentSrc || v.src).split('/').pop(), playing: !v.paused && v.readyState > 2 };
+    });
+    ok('видео в первом экране играет', vs.playing && /hero-(720|480)\.mp4/.test(vs.src), vs.src);
+  } else {
+    ok('reduced: видео не грузится', !hero.src);
+  }
 
   // оглавление → якорь
   if (vp.width >= 900) {
@@ -80,22 +87,36 @@ async function run(vp, label, opts = {}) {
   await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(200);
   ok('стрелка переключает билет', (await page.locator('#tk-nov').getAttribute('aria-selected')) === 'true');
+  await page.waitForTimeout(500);
+  const nf = await page.evaluate(() => [...document.querySelectorAll('.cf img')].map((i) => (i.currentSrc || i.src).split('/').pop()).join(' '));
+  ok('у ноябрьской программы свои кадры', /museum2025-/.test(nf), nf.slice(0, 80));
 
   // звёзды
   await go('#stars');
   await page.waitForTimeout(900);
+  ok('семь звёзд', (await page.locator('.star').count()) === 7);
   if (vp.width >= 900) {
-    await page.locator('.star').nth(2).hover();
+    await page.locator('.star').nth(5).hover();
     await page.waitForTimeout(500);
     const nm = await page.locator('.sky-card-name').textContent();
     ok('наведение на звезду меняет карточку', nm === 'Олег Газманов', nm);
     await page.locator('.star').nth(4).focus();
     await page.waitForTimeout(300);
-    ok('звезда с клавиатуры', (await page.locator('.sky-card-name').textContent()) === 'Вера Алдонина');
+    ok('звезда с клавиатуры', (await page.locator('.sky-card-name').textContent()) === 'Вячеслав Макаров');
   } else {
-    const n = await page.locator('.sky-mcard').count();
-    ok('мобильные карточки звёзд', n === 5);
+    ok('мобильный список звёзд', (await page.locator('.star-row').count()) === 7);
   }
+  const past = await page.evaluate(() => [...document.querySelectorAll('.past-item')].map((li) => li.querySelectorAll('.past-ph').length));
+  ok('архив: у каждого события три кадра', past.length >= 6 && past.every((n) => n === 3), past.join(','));
+  await go('#past-devyatova');
+  await page.waitForTimeout(700);
+  const pb = await page.locator('#past-devyatova .past-ph').first().boundingBox();
+  await page.mouse.click(pb.x + pb.width / 2, pb.y + pb.height / 2);
+  await page.waitForTimeout(900);
+  const pc = (await page.locator('.lb-count').textContent().catch(() => '')) || '';
+  ok('фото из архива открывается в лайтбоксе', pc.includes('01 / 03'), pc);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(600);
 
   // услуги: аккордеон на мобильных
   if (vp.width < 900) {
