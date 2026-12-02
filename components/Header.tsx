@@ -1,11 +1,29 @@
 'use client';
 // Шапка: монограмма «АФ» в круге света, навигация, телефон. Вниз — прячется, вверх — появляется.
 // Цвет — по фактуре секции под шапкой (data-tone="paper" | "stage").
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NAV, SITE } from '@/lib/data';
 
 export default function Header() {
   const ref = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
+      if (e instanceof MouseEvent && ref.current?.contains(e.target as Node)) return;
+      setOpen(false);
+      if (e instanceof KeyboardEvent) btn.current?.focus();
+    };
+    window.addEventListener('keydown', close);
+    document.addEventListener('click', close);
+    return () => {
+      window.removeEventListener('keydown', close);
+      document.removeEventListener('click', close);
+    };
+  }, [open]);
 
   useEffect(() => {
     const el = ref.current!;
@@ -44,7 +62,7 @@ export default function Header() {
   }, []);
 
   return (
-    <header className="hdr" ref={ref} data-tone="stage" data-hidden="0">
+    <header className="hdr" ref={ref} data-tone="stage" data-hidden="0" data-menu={open ? '1' : '0'}>
       <div className="hdr-in wrap">
         <a href="#top" className="hdr-mark" aria-label={`АФ — ${SITE.name}, в начало`}>
           <span className="hdr-glow" aria-hidden="true" />
@@ -57,9 +75,9 @@ export default function Header() {
             </a>
           ))}
         </nav>
-        <a href="#program" className="hdr-prog mono-sm">
-          Программа
-        </a>
+        <button type="button" ref={btn} className="hdr-prog" aria-expanded={open} aria-controls="hdr-menu" onClick={() => setOpen(!open)}>
+          {open ? 'Закрыть' : 'Меню'}
+        </button>
         <a href={SITE.phoneHref} className="hdr-tel">
           <span className="hdr-tel-full">{SITE.phone}</span>
           <span className="hdr-tel-ico" aria-hidden="true">
@@ -70,6 +88,18 @@ export default function Header() {
           <span className="sr-only">Позвонить</span>
         </a>
       </div>
+      {open && (
+        <nav className="hdr-menu paper" id="hdr-menu" aria-label="Меню" data-lenis-prevent>
+          {NAV.map((n) => (
+            <a key={n.href} href={n.href} onClick={() => setOpen(false)}>
+              {n.label}
+            </a>
+          ))}
+          <a href="#contacts" onClick={() => setOpen(false)}>
+            Контакты
+          </a>
+        </nav>
+      )}
     </header>
   );
 }

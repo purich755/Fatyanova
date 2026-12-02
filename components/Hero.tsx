@@ -96,7 +96,7 @@ export default function Hero() {
         <div className="hero-dim" aria-hidden="true" />
 
         <div className="hero-copy wrap">
-          <a href="#next" className="hero-next mono-sm" data-hero-fade>
+          <a href="#events" className="hero-next mono-sm" data-hero-fade>
             <span className="hero-next-dot" aria-hidden="true" />
             <span className="hero-next-full">{HERO.next}</span>
             <span className="hero-next-short">{HERO.nextShort}</span>

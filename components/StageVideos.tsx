@@ -1,5 +1,5 @@
 'use client';
-// «30 секунд со сцены»: три вертикальных клипа со стены VK. Без звука и по кругу, играют только в зоне
+// «Видео со сцены»: вертикальные клипы (Диск и стена VK). Без звука и по кругу, играют только в зоне
 // видимости; у каждого своя кнопка звука (звук включается только у одного клипа за раз).
 import { useEffect, useRef, useState } from 'react';
 import { VIDEOS } from '@/lib/data';
@@ -44,8 +44,8 @@ export default function StageVideos() {
   return (
     <div className="vids wrap" ref={ref}>
       <div className="vids-head">
-        <p className="no">30 секунд со сцены</p>
-        <p className="mono-sm vids-note">Короткие клипы со стены сообщества — звук включается кнопкой на каждом</p>
+        <p className="no">Видео со сцены</p>
+        <p className="mono-sm vids-note">Звук включается кнопкой на каждом ролике</p>
       </div>
       <ul className="vids-row">
         {VIDEOS.map((v, i) => (

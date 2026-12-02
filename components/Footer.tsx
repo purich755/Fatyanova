@@ -13,7 +13,7 @@ export default function Footer() {
           {PROGRAM.map((p) => (
             <li key={p.n}>
               <a href={p.href} className="link-u">
-                {p.insert ? p.title : `№ ${p.n} ${p.title}`}
+                № {p.n} {p.title}
               </a>
             </li>
           ))}

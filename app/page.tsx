@@ -6,8 +6,9 @@ import Preloader from '@/components/Preloader';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import ProgramIndex from '@/components/ProgramIndex';
-import NextProgram from '@/components/NextProgram';
-import ProducerWord from '@/components/ProducerWord';
+import About from '@/components/About';
+import Events from '@/components/Events';
+import Partners from '@/components/Partners';
 import StageSteps from '@/components/StageSteps';
 import Ribbon from '@/components/Ribbon';
 import CaseSiberia from '@/components/CaseSiberia';
@@ -39,15 +40,16 @@ export default function Page() {
       <main>
         <Hero />
         <ProgramIndex />
-        <NextProgram />
-        <ProducerWord />
+        <About />
         <StageSteps />
+        <Events />
+        <ContactSheet />
         <Ribbon id="a" variant="diag" />
         <CaseSiberia />
         <PastShows />
         <Ribbon id="b" variant="soft" />
+        <Partners />
         <Services />
-        <ContactSheet />
         <Intermission />
         <CurtainCall />
       </main>

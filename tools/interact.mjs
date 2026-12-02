@@ -67,11 +67,11 @@ async function run(vp, label, opts = {}) {
     await go('#program');
     await page.waitForTimeout(500);
     // не locator.click(): Playwright сам докручивает элемент нативно и спорит с Lenis
-    const b = await page.locator('.toc-row[href="#word"]').boundingBox();
+    const b = await page.locator('.toc-row[href="#about"]').boundingBox();
     await page.mouse.click(b.x + 40, b.y + b.height / 2);
     await page.waitForTimeout(1900);
-    const top = await page.evaluate(() => document.querySelector('#word').getBoundingClientRect().top);
-    ok('оглавление ведёт к «Слову продюсера»', Math.abs(top) < 30, `top ${top.toFixed(0)}`);
+    const top = await page.evaluate(() => document.querySelector('#about').getBoundingClientRect().top);
+    ok('оглавление ведёт к «О нас»', Math.abs(top) < 30, `top ${top.toFixed(0)}`);
   }
 
   // билеты
@@ -89,25 +89,25 @@ async function run(vp, label, opts = {}) {
   ok('стрелка переключает билет', (await page.locator('#tk-nov').getAttribute('aria-selected')) === 'true');
   await page.waitForTimeout(500);
   const nf = await page.evaluate(() => [...document.querySelectorAll('.cf img')].map((i) => (i.currentSrc || i.src).split('/').pop()).join(' '));
-  ok('у ноябрьской программы свои кадры', /museum2025-/.test(nf), nf.slice(0, 80));
+  ok('у осенней программы свои кадры', /autumn-/.test(nf), nf.slice(0, 80));
 
   // звёзды
   await go('#stars');
   await page.waitForTimeout(900);
-  ok('семь звёзд', (await page.locator('.star').count()) === 7);
+  ok('восемь звёзд', (await page.locator('.star').count()) === 8);
   if (vp.width >= 900) {
-    await page.locator('.star').nth(5).hover();
+    await page.locator('.star').nth(7).hover();
     await page.waitForTimeout(500);
     const nm = await page.locator('.sky-card-name').textContent();
     ok('наведение на звезду меняет карточку', nm === 'Олег Газманов', nm);
     await page.locator('.star').nth(4).focus();
     await page.waitForTimeout(300);
-    ok('звезда с клавиатуры', (await page.locator('.sky-card-name').textContent()) === 'Вячеслав Макаров');
+    ok('звезда с клавиатуры', (await page.locator('.sky-card-name').textContent()) === 'Валерия');
   } else {
-    ok('мобильный список звёзд', (await page.locator('.star-row').count()) === 7);
+    ok('мобильный список звёзд', (await page.locator('.star-row').count()) === 8);
   }
   const past = await page.evaluate(() => [...document.querySelectorAll('.past-item')].map((li) => li.querySelectorAll('.past-ph').length));
-  ok('архив: у каждого события три кадра', past.length >= 6 && past.every((n) => n === 3), past.join(','));
+  ok('архив: у каждого события три кадра', past.length === 8 && past.every((n) => n === 3), past.join(','));
   await go('#past-devyatova');
   await page.waitForTimeout(700);
   const pb = await page.locator('#past-devyatova .past-ph').first().boundingBox();
@@ -131,10 +131,10 @@ async function run(vp, label, opts = {}) {
   // галерея: фильтр, лайтбокс
   await go('#gallery');
   await page.waitForTimeout(800);
-  await page.locator('.chip', { hasText: 'Поклон' }).click();
+  await page.locator('.chip', { hasText: 'За кулисами' }).click();
   await page.waitForTimeout(900);
   const vis = await page.evaluate(() => [...document.querySelectorAll('.frame')].filter((f) => !f.hidden).length);
-  ok('фильтр «Поклон»', vis === 2, `${vis} кадра`);
+  ok('фильтр «За кулисами»', vis === 10, `${vis} кадра`);
   await page.locator('.chip', { hasText: 'Все' }).click();
   await page.waitForTimeout(900);
   await page.locator('.frame:not([hidden]) .frame-btn').nth(1).click();
@@ -168,7 +168,39 @@ async function run(vp, label, opts = {}) {
   ok('телефон tel:', tel === 'tel:+79130060936');
   const ch = await page.evaluate(() => [...document.querySelectorAll('#contacts a')].map((a) => a.getAttribute('href')));
   ok('в финале VK, WhatsApp и почта', ['https://vk.ru/club231764263', 'https://wa.me/79130060936', 'mailto:89130060936@ya.ru'].every((h) => ch.includes(h)), ch.join(' '));
-  ok('вкладыш-анонс 2 мая', (await page.locator('#next .next-day').textContent()) === '2');
+  ok('событие 2 мая', (await page.locator('#events .next-day').textContent()) === '2');
+  ok('партнёров четыре', (await page.locator('.partner').count()) === 4);
+  ok('предложений десять', (await page.locator('.svc').count()) === 10);
+  if (vp.width >= 1280) {
+    const tabs = (await page.locator('.hdr-nav .hdr-link').allTextContents()).join('|');
+    ok('семь вкладок по порядку', tabs === 'О нас|События|Галерея|Из Сибири с любовью|Выступления со звёздами|Партнёры|Что мы предлагаем', tabs);
+  } else {
+    await go('#top');
+    await page.waitForTimeout(600);
+    await page.locator('.hdr-prog').click();
+    await page.waitForTimeout(300);
+    ok('меню: 7 вкладок и контакты', (await page.locator('.hdr-menu a').count()) === 8);
+    await page.locator('.hdr-menu a', { hasText: 'Партнёры' }).click();
+    await page.waitForTimeout(2200);
+    const pt = await page.evaluate(() => document.querySelector('#partners').getBoundingClientRect().top);
+    ok('меню ведёт к партнёрам и закрывается', Math.abs(pt) < 40 && (await page.locator('.hdr-menu').count()) === 0, `top ${Math.round(pt)}`);
+  }
+  await go('#about');
+  await page.waitForTimeout(700);
+  await page.locator('.about .vcard-play').click();
+  await page.waitForTimeout(2500);
+  const av = await page.evaluate(() => {
+    const v = document.querySelector('.about video');
+    return { src: v.currentSrc.split('/').pop(), t: v.currentTime };
+  });
+  ok('ролик «О нас» запускается', av.src === 'about.mp4' && av.t > 0.2, `${av.t.toFixed(1)} с`);
+  await go('#events');
+  await page.waitForTimeout(700);
+  await page.locator('.next-poster-btn').click();
+  await page.waitForTimeout(800);
+  ok('афиша открывается', (await page.locator('.lb').count()) === 1);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(600);
   const ov = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
   ok('нет горизонтального скролла', ov.sw <= ov.iw, `${ov.sw}/${ov.iw}`);
   ok('нет ошибок в консоли', errs.length === 0, errs.slice(0, 3).join(' | '));

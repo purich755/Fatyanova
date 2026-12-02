@@ -4,6 +4,7 @@ import { SITE } from '@/lib/data';
 import { BASE } from '@/lib/base';
 import './globals.css';
 import './sections.css';
+import './tabs.css';
 
 // Шрифты — сабсеты под латиницу и русскую кириллицу (scripts/subset-fonts.mjs, OFL).
 // Сразу грузятся только антиква и текстовый гротеск; моно и рукописный — по мере надобности.

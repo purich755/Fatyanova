@@ -1,6 +1,6 @@
 'use client';
-// № 08 — «Закулисье и сцена». Контактный лист фотографа: плёнка с перфорацией и номерами кадров,
-// перетаскивание с инерцией, колесо листает плёнку внутри секции, лупа 2×, фильтры (Flip), лайтбокс.
+// № 03 — «Галерея». Контактный лист фотографа: плёнка с перфорацией и номерами кадров,
+// перетаскивание с инерцией, кнопки «назад/вперёд», лупа 2× (колесо не перехватываем: кадров почти полсотни), фильтры (Flip), лайтбокс.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Flip, gsap, prefersReduced } from '@/lib/gsap';
 import { FILTERS, GALLERY, type Filter } from '@/lib/data';
@@ -39,7 +39,7 @@ export default function ContactSheet() {
   }, [filter]);
 
   // плёнка: drag с инерцией (мышь), колесо → горизонтальная прокрутка, лупа
-  const stripApi = useRef<{ reset: () => void } | null>(null);
+  const stripApi = useRef<{ reset: () => void; step: (d: number) => void } | null>(null);
   useEffect(() => {
     const el = strip.current!;
     const sec = ref.current!;
@@ -70,19 +70,14 @@ export default function ContactSheet() {
         target = 0;
         vel = 0;
       },
+      step: (d) => {
+        vel = 0;
+        target = gsap.utils.clamp(0, max(), el.scrollLeft + d * el.clientWidth * 0.8);
+        kick();
+      },
     };
     const onScroll = () => {
       if (!raf && !dragging) target = el.scrollLeft;
-    };
-    const onWheel = (e: WheelEvent) => {
-      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      const m = max();
-      if ((d > 0 && target >= m - 1) || (d < 0 && target <= 1)) return; // край — отдаём колесо странице
-      e.preventDefault();
-      e.stopPropagation();
-      vel = 0;
-      target = gsap.utils.clamp(0, m, target + d * (e.deltaMode === 1 ? 40 : 1) * 1.1);
-      kick();
     };
     const onDown = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -120,7 +115,6 @@ export default function ContactSheet() {
     };
     const noDrag = (e: Event) => e.preventDefault();
     el.addEventListener('scroll', onScroll, { passive: true });
-    el.addEventListener('wheel', onWheel, { passive: false });
     el.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
@@ -161,7 +155,6 @@ export default function ContactSheet() {
     return () => {
       cancelAnimationFrame(raf);
       el.removeEventListener('scroll', onScroll);
-      el.removeEventListener('wheel', onWheel);
       el.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
@@ -177,10 +170,10 @@ export default function ContactSheet() {
       <div className="wrap sheet-head">
         <div>
           <p className="no" data-rv>
-            № 06 · Контактный лист
+            № 03
           </p>
           <h2 className="h2" id="gallery-title" data-split>
-            Закулисье <em>и сцена</em>
+            Галерея
           </h2>
         </div>
         <div className="chips" role="group" aria-label="Фильтр кадров" data-rv>
@@ -193,7 +186,7 @@ export default function ContactSheet() {
       </div>
 
       <div className="film">
-        <div className="film-strip" ref={strip} tabIndex={0} aria-label="Плёнка с кадрами — листайте колесом, перетаскиванием или клавишами">
+        <div className="film-strip" ref={strip} tabIndex={0} aria-label="Плёнка с кадрами — листайте перетаскиванием, кнопками или клавишами">
           <ul className="film-row">
             {GALLERY.map((g, i) => {
               const off = !(filter === 'Все' || g.tag === filter);
@@ -202,7 +195,7 @@ export default function ContactSheet() {
                 <li className="frame" key={g.id} data-flip-id={g.id} data-off={off ? '' : undefined} hidden={off}>
                   <button type="button" className="frame-btn" onClick={(e) => setLb({ i: vi, origin: e.currentTarget })} aria-label={`Открыть кадр ${String(i + 1).padStart(2, '0')}: ${g.caption}`}>
                     <span className="frame-img">
-                      <Photo id={g.id} sizes="(max-width: 767px) 70vw, 30vw" className="fill" draggable={false} />
+                      <Photo id={g.id} sizes="(max-width: 767px) 60vw, 24vw" className="fill" draggable={false} />
                     </span>
                   </button>
                   <span className="frame-meta mono-sm" aria-hidden="true">
@@ -214,9 +207,14 @@ export default function ContactSheet() {
             })}
           </ul>
         </div>
-        <p className="wrap film-hint mono-sm" aria-hidden="true">
-          ← тяните плёнку или крутите колесо →
-        </p>
+        <div className="wrap film-nav">
+          <button type="button" className="film-btn" onClick={() => stripApi.current?.step(-1)} aria-label="Кадры назад">
+            ←
+          </button>
+          <button type="button" className="film-btn" onClick={() => stripApi.current?.step(1)} aria-label="Кадры вперёд">
+            →
+          </button>
+        </div>
       </div>
       <div className="loupe" aria-hidden="true" />
 

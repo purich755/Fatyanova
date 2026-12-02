@@ -1,5 +1,5 @@
 'use client';
-// № 07 — «Что мы делаем». Строки как номера программы. На десктопе за курсором плывёт фото-превью
+// № 07 — «Что мы предлагаем». Строки как номера программы. На десктопе за курсором плывёт фото-превью
 // (gsap.quickTo), на тач-экранах строка раскрывается аккордеоном с фото.
 import { useEffect, useRef, useState } from 'react';
 import { gsap, prefersReduced } from '@/lib/gsap';
@@ -60,14 +60,11 @@ export default function Services() {
       <div className="wrap svc-grid">
         <header className="svc-head">
           <p className="no" data-rv>
-            № 05 · Номера программы
+            № 07
           </p>
           <h2 className="h2" id="svc-title" data-split>
-            Что мы <em>делаем</em>
+            Что мы <em>предлагаем</em>
           </h2>
-          <p className="svc-intro" data-rv>
-            Всё, что нужно коллективу между репетиционным залом и большой сценой.
-          </p>
         </header>
         <ol className="svc-list">
           {SERVICES.map((s, i) => {
@@ -76,13 +73,14 @@ export default function Services() {
               <li className="svc" key={s.title} data-i={i} data-open={isOpen ? '1' : '0'} data-rv>
                 <button type="button" className="svc-row" aria-expanded={isOpen} aria-controls={`svc-p-${i}`} onClick={() => setOpenIdx(isOpen ? null : i)}>
                   <span className="svc-n mono">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="svc-t">{s.title}</span>
-                  <span className="svc-d">{s.text}</span>
+                  <span className="svc-t">
+                    {s.title}
+                    {s.text && <span className="svc-d">{s.text}</span>}
+                  </span>
                   <span className="svc-plus" aria-hidden="true" />
                 </button>
                 <div className="svc-panel" id={`svc-p-${i}`}>
                   <div className="svc-panel-in">
-                    <p className="svc-d-m">{s.text}</p>
                     <div className="svc-ph">
                       <Photo id={s.photo} sizes="90vw" className="fill" />
                     </div>

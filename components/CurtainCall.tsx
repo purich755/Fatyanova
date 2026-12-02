@@ -74,7 +74,7 @@ export default function CurtainCall() {
         <div className="cc-light" aria-hidden="true" />
         <div className="cc-iris" aria-hidden="true" />
         <div className="cc-panel">
-          <p className="no cc-no">№ 07 · Поклон</p>
+          <p className="no cc-no">Контакты</p>
           <h2 className="h2 cc-title" id="cc-title">
             {lines(FINALE.title)}
           </h2>

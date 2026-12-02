@@ -72,7 +72,7 @@ export default function StageSteps() {
         <div className="wrap steps-grid">
           <header className="steps-head">
             <p className="no" data-rv>
-              № 02 · Путь
+              Путь
             </p>
             <h2 className="h2 steps-title" id="steps-title" data-split>
               Путь на <em>большую сцену</em>

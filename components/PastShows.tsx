@@ -1,6 +1,6 @@
 'use client';
-// № 04 — «Прошедшие выступления» (просьба Анны 22.11.2026: «такую вкладку, как прошедшие… семь выступлений
-// со звёздами, выезды в Музей Победы… даты не пишем, просто год»). Сверху — созвездие из семи звёзд:
+// № 05 — «Выступления со звёздами» (просьба Анны 22.11.2026: «такую вкладку, как прошедшие… семь выступлений
+// со звёздами, выезды в Музей Победы… даты не пишем, просто год»). Сверху — созвездие из восьми звёзд:
 // наведение / нажатие открывает карточку с годом и фактом, ссылка ведёт к фото. Ниже — архив:
 // у каждого события год, название и ровно три кадра («чтобы у всех было одинаково»), кадры открываются в лайтбоксе.
 import { useEffect, useRef, useState } from 'react';
@@ -58,14 +58,11 @@ export default function PastShows() {
       <StarsCanvas mode="field" className="sky-field" />
       <div className="wrap sky-head">
         <p className="no" data-rv>
-          № 04 · Прошедшие
+          № 05
         </p>
         <h2 className="h2" id="stars-title" data-split>
-          Прошедшие <em>выступления</em>
+          Выступления <em>со звёздами</em>
         </h2>
-        <p className="sky-lede" data-rv>
-          Семь выступлений со звёздами эстрады и выезды в Музей Победы.
-        </p>
       </div>
 
       {/* десктоп: созвездие и карточка */}
@@ -115,7 +112,7 @@ export default function PastShows() {
       <ol className="wrap star-list" aria-label="Звёзды, с которыми выступали коллективы центра">
         {STARS.map((st) => (
           <li key={st.id} className="star-row">
-            <span className="star-row-y mono-sm">{st.year ?? '—'}</span>
+            <span className="star-row-y mono-sm">{st.year ?? '✦'}</span>
             <span className="star-row-main">
               <span className="star-row-name">{st.name}</span>
               {st.title && <span className="star-row-title">{st.title}</span>}
@@ -132,13 +129,10 @@ export default function PastShows() {
 
       {/* архив */}
       <div className="wrap past">
-        <p className="past-k mono" data-rv>
-          Архив программ
-        </p>
         <ol className="past-list">
           {PAST.map((p) => (
             <li className="past-item" id={`past-${p.id}`} key={p.id} data-rv>
-              <span className="past-year">{p.year}</span>
+              <span className="past-year">{p.year ?? <span aria-hidden="true">✦</span>}</span>
               <div className="past-text">
                 <h3 className="past-title">{p.title}</h3>
                 <p className="past-sub">{p.sub}</p>
@@ -160,7 +154,7 @@ export default function PastShows() {
 
       {lb && (
         <Lightbox
-          items={lb.past.photos.map((id) => ({ id, caption: `${lb.past.title} · ${lb.past.year}` }))}
+          items={lb.past.photos.map((id) => ({ id, caption: [lb.past.title, lb.past.year].filter(Boolean).join(' · ') }))}
           index={lb.i}
           origin={lb.origin}
           onClose={() => setLb(null)}

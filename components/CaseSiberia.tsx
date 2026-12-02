@@ -90,7 +90,7 @@ export default function CaseSiberia() {
         <div className="wrap case-grid">
           <div className="case-copy">
             <p className="no" data-rv>
-              № 03 · Кейс
+              № 04
             </p>
             <h2 className="h2 case-title" id="case-title" data-split>
               {lines(CASE.title)}
@@ -99,7 +99,7 @@ export default function CaseSiberia() {
               {CASE.lead}
             </p>
 
-            <div className="tickets" role="tablist" aria-label="Две программы" data-rv>
+            <div className="tickets" role="tablist" aria-label="Программы в Музее Победы" data-rv>
               {CASE.tickets.map((tk, i) => (
                 <button
                   key={tk.id}
@@ -117,8 +117,7 @@ export default function CaseSiberia() {
                   onKeyDown={onKey}
                 >
                   <span className="ticket-main">
-                    <span className="mono-sm ticket-k">Программа № {i + 1}</span>
-                    <span className="ticket-date">{tk.year}</span>
+                                        <span className="ticket-date">{tk.year}</span>
                     <span className="mono-sm ticket-y">
                       {tk.label}
                     </span>
@@ -171,7 +170,7 @@ export default function CaseSiberia() {
               </span>
               <span className="case-cap-t">{t.frames[0].caption}</span>
             </div>
-            <a href="#next" className="link-u case-next">
+            <a href="#events" className="link-u case-next">
               Следующая программа — 2 мая 2027, День Победы <span aria-hidden="true">→</span>
             </a>
           </div>
