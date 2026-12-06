@@ -1,5 +1,5 @@
 // Сгенерировано scripts/build-media.mjs — не править руками.
-export type MediaId = 'blue-pair-lift' | 'green-jump' | 'lilac-ribbons' | 'red-headbands' | 'group-cosmonautics' | 'kerchiefs-line' | 'wide-stage-april12' | 'curtain-call' | 'solo-zhuravli' | 'red-gold-pairs' | 'poster-stage-blue' | 'poster-stage-brown' | 'poster-stage-finale' | 'hero-poster' | 'makarov-1' | 'makarov-2' | 'makarov-3' | 'pyekha-1' | 'pyekha-2' | 'pyekha-3' | 'valeriya-1' | 'valeriya-2' | 'valeriya-3' | 'devyatova-1' | 'devyatova-2' | 'devyatova-3' | 'poster-about' | 'poster-event' | 'poster-sukhankina' | 'event-poster' | 'winter-red' | 'winter-wide' | 'winter-white' | 'winter-green' | 'autumn-1' | 'autumn-2' | 'autumn-3' | 'autumn-4' | 'vera-1' | 'vera-2' | 'vera-3' | 'sukhankina-1' | 'sukhankina-2' | 'sukhankina-3' | 'turichenko-1' | 'turichenko-2' | 'turichenko-3' | 'gazmanov-1' | 'gazmanov-2' | 'gazmanov-3' | 'g-orange' | 'g-orange-stage' | 'g-orange-wide' | 'g-red-line' | 'g-red-close' | 'g-green-run' | 'g-blue-kids' | 'g-blue-wide' | 'g-modern' | 'g-white-group' | 'g-white-jump' | 'g-white-diag' | 'g-pink-line' | 'g-flowers' | 'g-pink-girls' | 'g-singer' | 'g-reh-1' | 'g-reh-2' | 'g-reh-3' | 'g-reh-4' | 'g-reh-5' | 'g-reh-6' | 'g-reh-7' | 'g-back-1' | 'g-back-2' | 'g-back-3' | 'g-flags-crowd';
+export type MediaId = 'blue-pair-lift' | 'green-jump' | 'lilac-ribbons' | 'red-headbands' | 'group-cosmonautics' | 'kerchiefs-line' | 'wide-stage-april12' | 'curtain-call' | 'solo-zhuravli' | 'red-gold-pairs' | 'poster-stage-blue' | 'poster-stage-brown' | 'poster-stage-finale' | 'hero-poster' | 'makarov-1' | 'makarov-2' | 'makarov-3' | 'pyekha-1' | 'pyekha-2' | 'pyekha-3' | 'valeriya-1' | 'valeriya-2' | 'valeriya-3' | 'devyatova-1' | 'devyatova-2' | 'devyatova-3' | 'poster-about' | 'poster-event' | 'poster-sukhankina' | 'event-poster' | 'winter-red' | 'winter-wide' | 'winter-white' | 'winter-green' | 'autumn-1' | 'autumn-2' | 'autumn-3' | 'autumn-4' | 'vera-1' | 'vera-2' | 'vera-3' | 'sukhankina-1' | 'sukhankina-2' | 'sukhankina-3' | 'turichenko-1' | 'turichenko-2' | 'turichenko-3' | 'gazmanov-1' | 'gazmanov-2' | 'gazmanov-3' | 'gazm25-1' | 'gazm25-2' | 'gazm25-3' | 'naumova' | 'poster-gazmanov-rossiya' | 'poster-valeriya-metelitsa' | 'poster-gazmanov-flags' | 'poster-pyekha-deti-petra' | 'poster-pyekha-dumat' | 'poster-pyekha-final' | 'g-orange' | 'g-orange-stage' | 'g-orange-wide' | 'g-red-line' | 'g-red-close' | 'g-green-run' | 'g-blue-kids' | 'g-blue-wide' | 'g-modern' | 'g-white-group' | 'g-white-jump' | 'g-white-diag' | 'g-pink-line' | 'g-flowers' | 'g-pink-girls' | 'g-singer' | 'g-reh-1' | 'g-reh-2' | 'g-reh-3' | 'g-reh-4' | 'g-reh-5' | 'g-reh-6' | 'g-reh-7' | 'g-back-1' | 'g-back-2' | 'g-back-3' | 'g-flags-crowd';
 export type MediaItem = { id: MediaId; w: number; h: number; widths: number[]; alt: string };
 export const MEDIA: Record<MediaId, MediaItem> = {
   "blue-pair-lift": {
@@ -566,27 +566,27 @@ export const MEDIA: Record<MediaId, MediaItem> = {
   },
   "turichenko-2": {
     "id": "turichenko-2",
-    "w": 1500,
-    "h": 2000,
+    "w": 1600,
+    "h": 1200,
     "widths": [
       480,
       800,
       1200,
-      1500
+      1600
     ],
-    "alt": "Кирилл Туриченко с коллективом в серебристых и синих костюмах"
+    "alt": "Кирилл Туриченко с танцовщицами в разноцветных топах на сцене"
   },
   "turichenko-3": {
     "id": "turichenko-3",
-    "w": 1500,
-    "h": 2000,
+    "w": 1600,
+    "h": 1200,
     "widths": [
       480,
       800,
       1200,
-      1500
+      1600
     ],
-    "alt": "Коллектив на сцене концерта Кирилла Туриченко"
+    "alt": "Кирилл Туриченко с коллективом в серебристых и синих костюмах"
   },
   "gazmanov-1": {
     "id": "gazmanov-1",
@@ -626,6 +626,125 @@ export const MEDIA: Record<MediaId, MediaItem> = {
       2000
     ],
     "alt": "Танцоры с флагами на сцене в синем свете"
+  },
+  "gazm25-1": {
+    "id": "gazm25-1",
+    "w": 2000,
+    "h": 1500,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Олег Газманов с юными артистами с флагами России за кулисами"
+  },
+  "gazm25-2": {
+    "id": "gazm25-2",
+    "w": 1500,
+    "h": 2000,
+    "widths": [
+      480,
+      800,
+      1200,
+      1500
+    ],
+    "alt": "Олег Газманов в окружении детей с флажками"
+  },
+  "gazm25-3": {
+    "id": "gazm25-3",
+    "w": 2000,
+    "h": 1146,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2000
+    ],
+    "alt": "Флаг-шоу на сцене концерта Олега Газманова, зал с флажками"
+  },
+  "naumova": {
+    "id": "naumova",
+    "w": 960,
+    "h": 1200,
+    "widths": [
+      480,
+      800,
+      960
+    ],
+    "alt": "Анна Андреевна Наумова, режиссёр-постановщик"
+  },
+  "poster-gazmanov-rossiya": {
+    "id": "poster-gazmanov-rossiya",
+    "w": 1280,
+    "h": 720,
+    "widths": [
+      480,
+      800,
+      1200,
+      1280
+    ],
+    "alt": "Кадр видео: флаг-шоу на концерте Олега Газманова"
+  },
+  "poster-valeriya-metelitsa": {
+    "id": "poster-valeriya-metelitsa",
+    "w": 1280,
+    "h": 720,
+    "widths": [
+      480,
+      800,
+      1200,
+      1280
+    ],
+    "alt": "Кадр видео: номер «Метелица» на концерте Валерии"
+  },
+  "poster-gazmanov-flags": {
+    "id": "poster-gazmanov-flags",
+    "w": 720,
+    "h": 1280,
+    "widths": [
+      480,
+      720
+    ],
+    "alt": "Кадр видео: флаг-шоу на концерте Олега Газманова"
+  },
+  "poster-pyekha-deti-petra": {
+    "id": "poster-pyekha-deti-petra",
+    "w": 1280,
+    "h": 720,
+    "widths": [
+      480,
+      800,
+      1200,
+      1280
+    ],
+    "alt": "Кадр видео: «Дети Петра» на концерте Стаса Пьехи"
+  },
+  "poster-pyekha-dumat": {
+    "id": "poster-pyekha-dumat",
+    "w": 1280,
+    "h": 720,
+    "widths": [
+      480,
+      800,
+      1200,
+      1280
+    ],
+    "alt": "Кадр видео: «Думать о ней» на концерте Стаса Пьехи"
+  },
+  "poster-pyekha-final": {
+    "id": "poster-pyekha-final",
+    "w": 1280,
+    "h": 720,
+    "widths": [
+      480,
+      800,
+      1200,
+      1280
+    ],
+    "alt": "Кадр видео: финал «Мы вместе» на концерте Стаса Пьехи"
   },
   "g-orange": {
     "id": "g-orange",

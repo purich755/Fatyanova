@@ -64,11 +64,25 @@ const PLAN = [
   ['sukhankina-2', 'sukh-2.jpg', 'Общий снимок с артистами после концерта Маргариты Суханкиной', null],
   ['sukhankina-3', 'sukh-3.jpg', 'Дети на сцене в синем свете на концерте Маргариты Суханкиной', null],
   ['turichenko-1', 'turichenko-wide.jpg', 'Концерт Кирилла Туриченко: сцена в лиловом свете', null],
-  ['turichenko-2', 'turichenko-group.jpg', 'Кирилл Туриченко с коллективом в серебристых и синих костюмах', null],
-  ['turichenko-3', 'turichenko-tall.jpg', 'Коллектив на сцене концерта Кирилла Туриченко', null],
+  // Туриченко: новые кадры Анны 03.12.2026 вместо прежних «не оч»
+  ['turichenko-2', 'turichenko-color.png', 'Кирилл Туриченко с танцовщицами в разноцветных топах на сцене', null],
+  ['turichenko-3', 'turichenko-silver.png', 'Кирилл Туриченко с коллективом в серебристых и синих костюмах', null],
   ['gazmanov-1', 'gazm-screen.jpg', 'Флаг-шоу на концерте Олега Газманова', null],
   ['gazmanov-2', 'gazm-flags.jpg', 'Артистки с флагами России у сцены', null],
   ['gazmanov-3', 'gazm-stage.jpg', 'Танцоры с флагами на сцене в синем свете', null],
+  // Газманов, 2025 (папка «газманов 2025», 14.10.2025)
+  ['gazm25-1', 'gazm25-group.jpg', 'Олег Газманов с юными артистами с флагами России за кулисами', null],
+  ['gazm25-2', 'gazm25-close.jpg', 'Олег Газманов в окружении детей с флажками', null],
+  ['gazm25-3', 'gazm25-stage.jpg', 'Флаг-шоу на сцене концерта Олега Газманова, зал с флажками', null],
+  // режиссёр-постановщик (фото Анны 03.12.2026)
+  ['naumova', 'naumova.webp', 'Анна Андреевна Наумова, режиссёр-постановщик', { left: 40, top: 40, width: 960, height: 1200 }],
+  // кадры роликов из папки «видео со сцены»
+  ['poster-gazmanov-rossiya', 'poster-gazmanov-rossiya.jpg', 'Кадр видео: флаг-шоу на концерте Олега Газманова', null, 1280],
+  ['poster-valeriya-metelitsa', 'poster-valeriya-metelitsa.jpg', 'Кадр видео: номер «Метелица» на концерте Валерии', null, 1280],
+  ['poster-gazmanov-flags', 'poster-gazmanov-flags.jpg', 'Кадр видео: флаг-шоу на концерте Олега Газманова', null, 1280],
+  ['poster-pyekha-deti-petra', 'poster-pyekha-deti-petra.jpg', 'Кадр видео: «Дети Петра» на концерте Стаса Пьехи', null, 1280],
+  ['poster-pyekha-dumat', 'poster-pyekha-dumat.jpg', 'Кадр видео: «Думать о ней» на концерте Стаса Пьехи', null, 1280],
+  ['poster-pyekha-final', 'poster-pyekha-final.jpg', 'Кадр видео: финал «Мы вместе» на концерте Стаса Пьехи', null, 1280],
   // галерея: папка «галерея» на Диске
   ['g-orange', 'ANDR0046.jpg', 'Девочки с оранжевыми полотнами над головой', null, 1600],
   ['g-orange-stage', 'ANDR0060.jpg', 'Номер с оранжевыми полотнами на сцене Музея Победы', null, 1600],
@@ -127,6 +141,21 @@ fs.mkdirSync(`${OUT}/partners`, { recursive: true });
 const ttas = await sharp('raw/disk/files/партнеры/ТтАС/можно в круг лого .jpg').extract({ left: 0, top: 170, width: 935, height: 1130 }).extend({ left: 98, right: 97, extendWith: 'copy' }).toBuffer();
 await sharp(ttas).resize(320, 320, { fit: 'cover' }).webp({ quality: 84 }).toFile(`${OUT}/partners/ttas.webp`);
 await sharp('raw/disk/files/партнеры/митис выбир какая лучше/Митис Медиа Лого 2026 2.png').resize(760).webp({ quality: 88 }).toFile(`${OUT}/partners/mitis.webp`);
+
+// партнёры 03.12.2026: тёмные знаки на прозрачном (белый/чёрный фон → альфа), Яна — её плитка как есть
+const ink = async (src, out, w, invert) => {
+  const pre = await sharp(src).flatten({ background: invert ? '#000' : '#fff' }).trim({ threshold: 24 }).toBuffer();
+  const g = sharp(pre).greyscale();
+  const alpha = await (invert ? g : g.negate()).toColourspace('b-w').raw().toBuffer({ resolveWithObject: true });
+  await sharp({ create: { width: alpha.info.width, height: alpha.info.height, channels: 3, background: '#17151c' } })
+    .joinChannel(alpha.data, { raw: { width: alpha.info.width, height: alpha.info.height, channels: 1 } })
+    .png().toBuffer().then((b) => sharp(b).resize(w, null, { withoutEnlargement: true }).webp({ quality: 90 }).toFile(out));
+};
+await ink('raw/partners/kolchin.png', `${OUT}/partners/kolchin.webp`, 420, false);
+await ink('raw/partners/mks.png', `${OUT}/partners/mks.webp`, 420, true);
+await sharp('raw/partners/museum.png').trim({ threshold: 1 }).resize(480).webp({ quality: 90 }).toFile(`${OUT}/partners/museum.webp`);
+await sharp('raw/partners/yana.jpg').resize(240).webp({ quality: 88 }).toFile(`${OUT}/partners/yana.webp`);
+await sharp('raw/src/naumova.webp').extract({ left: 80, top: 40, width: 580, height: 580 }).resize(240).webp({ quality: 86 }).toFile(`${OUT}/partners/naumova.webp`);
 
 // Open Graph — обычный JPEG 1200×630
 await sharp(path.join(SRC, 'group-cosmonautics.jpg')).resize(1200, 630, { fit: 'cover', position: 'south' }).jpeg({ quality: 82, mozjpeg: true }).toFile(`${OUT}/og.jpg`);

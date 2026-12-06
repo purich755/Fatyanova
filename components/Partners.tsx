@@ -20,7 +20,7 @@ export default function Partners() {
               <span className="partner-logo">
                 {p.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={asset(p.logo.src)} width={p.logo.w} height={p.logo.h} alt={`Логотип: ${p.name}`} loading="lazy" className={p.logo.round ? 'is-round' : ''} />
+                  <img src={asset(p.logo.src)} width={p.logo.w} height={p.logo.h} alt={p.logo.kind === 'round' && !p.href ? `Фото: ${p.name}` : `Логотип: ${p.name}`} loading="lazy" className={`is-${p.logo.kind}`} />
                 ) : (
                   <span className="partner-mark" aria-hidden="true">
                     {p.mark}

@@ -1,7 +1,7 @@
 'use client';
 // «События» — концерт 2 мая 2027: афиша, ролик и текст из файла Анны (02.12.2026).
 // Это приглашение коллективам, а не продажа билетов: кнопка ведёт к контактам.
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { NEXT, SITE } from '@/lib/data';
 import { lines } from '@/lib/text';
 import Lightbox from './Lightbox';
@@ -64,10 +64,29 @@ export default function Events() {
             </h3>
             <dl className="why-list">
               {NEXT.why.map((w) => (
-                <div className="why-row" key={w.k} data-rv>
-                  <dt>{w.k}</dt>
-                  <dd>{w.v}</dd>
-                </div>
+                <Fragment key={w.k}>
+                  {w.k === 'Профессиональная поддержка' && (
+                    <div className="why-row why-dir" data-rv>
+                      <dt>{NEXT.director.k}</dt>
+                      <dd>
+                        <figure className="dir">
+                          <span className="dir-ph">
+                            <Photo id={NEXT.director.photo} sizes="(max-width: 899px) 30vw, 150px" className="fill" />
+                          </span>
+                          <figcaption>
+                            <span className="dir-name">{NEXT.director.name}</span>
+                            <span className="dir-short">{NEXT.director.short}</span>
+                          </figcaption>
+                        </figure>
+                        <p className="dir-bio">{NEXT.director.bio}</p>
+                      </dd>
+                    </div>
+                  )}
+                  <div className="why-row" data-rv>
+                    <dt>{w.k}</dt>
+                    <dd>{w.v}</dd>
+                  </div>
+                </Fragment>
               ))}
             </dl>
             <p className="why-close" data-rv>

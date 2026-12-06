@@ -499,3 +499,85 @@
     height: 58px;
   }
 }
+
+/* ---------- 03.12.2026: режиссёр-постановщик, партнёры, концертные записи ---------- */
+.dir {
+  display: grid;
+  grid-template-columns: clamp(96px, 9vw, 140px) minmax(0, 1fr);
+  gap: 18px clamp(16px, 1.8vw, 26px);
+  align-items: center;
+  margin: 0;
+}
+.dir-ph {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 999px 999px 10px 10px;
+  background: var(--paper-2, #e9e2d6);
+}
+.dir-ph img {
+  object-position: 50% 18%;
+}
+.dir figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dir-name {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.12;
+}
+.dir-short {
+  font-weight: 500;
+  line-height: 1.5;
+}
+.dir-bio {
+  margin: 16px 0 0;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.partner-logo {
+  display: flex;
+  align-items: center;
+  min-height: 96px;
+}
+.partner-logo img {
+  width: auto;
+  height: auto;
+  max-width: 200px;
+  max-height: 84px;
+}
+.partner-logo img.is-round {
+  width: 96px;
+  max-height: none;
+  border-radius: 50%;
+}
+.partner-logo img.is-tile {
+  width: 96px;
+  max-height: none;
+  border-radius: 14px;
+}
+.concerts {
+  margin-top: clamp(60px, 7vw, 110px);
+}
+.concerts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(22px, 2.6vw, 40px) clamp(14px, 2vw, 28px);
+}
+.concert:first-child {
+  grid-column: 1 / -1;
+}
+.vids-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.vid:nth-child(5) {
+  margin-top: 24px;
+}
+@media (max-width: 767px) {
+  .concerts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

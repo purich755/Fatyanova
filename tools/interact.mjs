@@ -107,7 +107,7 @@ async function run(vp, label, opts = {}) {
     ok('мобильный список звёзд', (await page.locator('.star-row').count()) === 8);
   }
   const past = await page.evaluate(() => [...document.querySelectorAll('.past-item')].map((li) => li.querySelectorAll('.past-ph').length));
-  ok('архив: у каждого события три кадра', past.length === 8 && past.every((n) => n === 3), past.join(','));
+  ok('архив: у каждого события три кадра', past.length === 9 && past.every((n) => n === 3), past.join(','));
   await go('#past-devyatova');
   await page.waitForTimeout(700);
   const pb = await page.locator('#past-devyatova .past-ph').first().boundingBox();
@@ -169,7 +169,17 @@ async function run(vp, label, opts = {}) {
   const ch = await page.evaluate(() => [...document.querySelectorAll('#contacts a')].map((a) => a.getAttribute('href')));
   ok('в финале VK, WhatsApp и почта', ['https://vk.ru/club231764263', 'https://wa.me/79130060936', 'mailto:89130060936@ya.ru'].every((h) => ch.includes(h)), ch.join(' '));
   ok('событие 2 мая', (await page.locator('#events .next-day').textContent()) === '2');
-  ok('партнёров четыре', (await page.locator('.partner').count()) === 4);
+  const pn = (await page.locator('.partner-name').allTextContents()).slice(0, 3).join('|');
+  ok('партнёров семь, первые — Музей Победы, ТтАС, Наумова', (await page.locator('.partner').count()) === 7 && pn === 'Музей Победы|НП Театр танца Андрея Степанова|Наумова Анна Андреевна', pn);
+  ok('блок «Режиссёр‑постановщик» стоит перед «Профессиональной поддержкой»', await page.evaluate(() => { const r = [...document.querySelectorAll('.why-row dt')].map((d) => d.textContent); return r.indexOf('Режиссёр‑постановщик') === r.indexOf('Профессиональная поддержка') - 1; }));
+  ok('оглавление: «Познакомимся?»', (await page.locator('#program-title').textContent()).trim() === 'Познакомимся?');
+  ok('концертных записей пять, вертикальных клипов пять', (await page.locator('.concert').count()) === 5 && (await page.locator('.vid').count()) === 5);
+  await go('.concerts');
+  await page.waitForTimeout(600);
+  await page.locator('.concert .vcard-play').nth(1).click();
+  await page.waitForTimeout(2500);
+  const cv = await page.evaluate(() => { const v = document.querySelector('.concert video'); return { src: v.currentSrc.split('/').pop(), t: v.currentTime }; });
+  ok('концертная запись запускается', cv.src === 'valeriya-metelitsa.mp4' && cv.t > 0.2, cv.src + ' ' + cv.t.toFixed(1));
   ok('предложений десять', (await page.locator('.svc').count()) === 10);
   if (vp.width >= 1280) {
     const tabs = (await page.locator('.hdr-nav .hdr-link').allTextContents()).join('|');

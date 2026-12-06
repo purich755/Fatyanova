@@ -2,7 +2,8 @@
 // «Видео со сцены»: вертикальные клипы (Диск и стена VK). Без звука и по кругу, играют только в зоне
 // видимости; у каждого своя кнопка звука (звук включается только у одного клипа за раз).
 import { useEffect, useRef, useState } from 'react';
-import { VIDEOS } from '@/lib/data';
+import { CONCERTS, VIDEOS } from '@/lib/data';
+import VideoCard from './VideoCard';
 import { asset } from '@/lib/base';
 import { mediaSrc, pickWidth } from './Photo';
 
@@ -57,11 +58,27 @@ export default function StageVideos() {
               </button>
             </div>
             <p className="cap vid-cap">
-              <span className="vid-n">0{i + 1}</span> {v.caption}
+              <span className="vid-n">{String(i + 1).padStart(2, '0')}</span> {v.caption}
             </p>
           </li>
         ))}
       </ul>
+      <div className="concerts">
+        <div className="vids-head">
+          <p className="no">Концертные записи</p>
+          <p className="mono-sm vids-note">Полные номера со звуком — по нажатию</p>
+        </div>
+        <ul className="concerts-grid">
+          {CONCERTS.map((v, i) => (
+            <li className="concert" key={v.src} data-rv>
+              <VideoCard video={v} sizes={i === 0 ? '(max-width: 767px) 92vw, 84vw' : '(max-width: 767px) 92vw, 42vw'} />
+              <p className="cap vid-cap">
+                <span className="vid-n">{String(i + 1).padStart(2, '0')}</span> {v.label}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

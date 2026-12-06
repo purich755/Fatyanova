@@ -15,7 +15,7 @@ export const SITE = {
   email: '89130060936@ya.ru',
   title: 'Продюсерский центр Анны Фатьяновой — детские коллективы на больших сценах',
   description:
-    'Для руководителей и педагогов детских коллективов: выступления в Москве, Санкт‑Петербурге, в Музее Победы и на концертах со звёздами эстрады. Сопровождение под ключ — проживание, трансфер, экскурсия. Коллективы из любых городов России.',
+    'Для руководителей и педагогов детских коллективов: выступления в Москве, Санкт‑Петербурге, в Музее Победы и на концертах со звёздами кино и эстрады. Сопровождение под ключ — проживание, трансфер, экскурсия. Коллективы из любых городов России.',
 };
 
 // «вкладки, которые наверху справа» — порядок и названия из файла Анны
@@ -34,7 +34,7 @@ export const HERO = {
   // строки заголовка; *слово* — курсив
   title: ['Выводим детей', 'на *главные сцены*', 'страны'],
   // аудитория — в первую очередь руководители коллективов и педагоги (сообщение Анны 16.10.2026)
-  lead: 'Для руководителей и педагогов детских коллективов — хореографических, вокальных, творческих. Берём на себя путь от отбора до поклона: сцены Москвы, Санкт‑Петербурга и концерты со звёздами эстрады.',
+  lead: 'Для руководителей и педагогов детских коллективов — хореографических, вокальных, творческих. Берём на себя путь от отбора до поклона: сцены Москвы, Санкт‑Петербурга и концерты со звёздами кино и эстрады.',
   cta: 'Обсудить участие',
   // плашка анонса над заголовком
   next: 'Ближайшая программа · 2 мая 2027 · Музей Победы',
@@ -81,7 +81,7 @@ export const STEPS: { title: string; note: string; text: string; photo: MediaId 
   { title: 'Сцены родного города', note: 'Новосибирск', text: 'Торжественные церемонии, важные городские события, Дом учёных.', photo: 'kerchiefs-line' },
   { title: 'Гастроли', note: 'Москва · Санкт‑Петербург', text: 'Выступления в других городах и сопровождение на конкурсах.', photo: 'red-gold-pairs' },
   { title: 'Музей Победы', note: 'Зал Полководцев', text: 'Концертная программа «Из Сибири с любовью» на главной патриотической сцене страны.', photo: 'blue-pair-lift' },
-  { title: 'Сцена со звёздами', note: '#танцуемсозвездами', text: 'Номера и хореография для концертов артистов эстрады.', photo: 'green-jump' },
+  { title: 'Сцена со звёздами', note: '#танцуемсозвездами', text: 'Номера и хореография для концертов звёзд кино и эстрады.', photo: 'green-jump' },
 ];
 
 export type Frame = { id: MediaId; caption: string };
@@ -107,7 +107,7 @@ export const CASE = {
       facts: [
         { k: 'Где', v: 'Музей Победы, Москва' },
         { k: 'На сцене', v: 'Вера Алдонина и детские творческие коллективы' },
-        { k: 'Что танцевали', v: 'Народные, классические и современные номера' },
+        { k: 'Что танцевали', v: 'Народные, классические, современные композиции' },
       ],
       frames: [
         { id: 'winter-red' as MediaId, caption: 'Народный танец · зима 2025' },
@@ -128,7 +128,7 @@ export const CASE = {
         { k: 'Для зрителей', v: 'Концерт был бесплатным для посетителей музея' },
       ],
       program: ['«Калинка»', '«Цыганский танец»', '«Родина моя»', '«Ополчение народа»'],
-      // стоп-кадры ролика «О нас» (экран с берёзами, подпись «Вера Алдонина») — сверить с Анной
+      // стоп-кадры ролика «О нас» (экран с берёзами) — Анна подтвердила, что это осенняя программа 2025
       frames: [
         { id: 'autumn-1' as MediaId, caption: 'Музей Победы · осень 2025' },
         { id: 'autumn-2' as MediaId, caption: 'Номер с Верой Алдониной · осень 2025' },
@@ -159,28 +159,30 @@ export type Star = { id: string; name: string; title?: string; year?: string; fa
 
 // x / y — положение звезды на небе (0–100 %); past — id события в архиве ниже
 export const STARS: Star[] = [
-  { id: 'devyatova', name: 'Марина Девятова', title: 'Заслуженная артистка России', year: '2024', fact: 'Коллективы центра на концерте Марины Девятовой.', past: 'devyatova', x: 7, y: 66 },
-  { id: 'sukhankina', name: 'Маргарита Суханкина', year: '2024', fact: 'Совместное выступление «Музыка нас связала» — полный зал.', past: 'sukhankina', x: 19, y: 24 },
-  { id: 'turichenko', name: 'Кирилл Туриченко', year: '2025', fact: 'Коллективы центра на концерте Кирилла Туриченко.', past: 'turichenko', x: 31, y: 60 },
-  { id: 'aldonina', name: 'Вера Алдонина', year: '2025', fact: 'Программы «Из Сибири с любовью» в Музее Победы.', past: 'aldonina', x: 43, y: 18 },
+  { id: 'devyatova', name: 'Марина Девятова', title: 'Заслуженная артистка России', year: '2024', fact: 'Театр танца Андрея Степанова на одной сцене с заслуженной артисткой России.', past: 'devyatova', x: 7, y: 66 },
+  { id: 'sukhankina', name: 'Маргарита Суханкина', year: '2024', fact: 'Танцуем хиты с заслуженной артисткой России.', past: 'sukhankina', x: 19, y: 24 },
+  { id: 'turichenko', name: 'Кирилл Туриченко', year: '2025', fact: 'Творческие коллективы поддерживают Кирилла на первом сольном туре по Сибири.', past: 'turichenko', x: 31, y: 60 },
+  { id: 'aldonina', name: 'Вера Алдонина', year: '2025', fact: 'Концертная программа «Из Сибири с любовью».', past: 'aldonina', x: 43, y: 18 },
   { id: 'valeriya', name: 'Валерия', title: 'Народная артистка России', year: '2026', fact: 'Валерия и детские творческие коллективы из Новосибирска и Алтайского края на одной сцене — Дом учёных.', past: 'valeriya', x: 55, y: 62 },
-  { id: 'pyekha', name: 'Стас Пьеха', year: '2026', fact: 'Юбилейный концерт в Новосибирске: артисты центра готовили хореографию к номерам.', past: 'pyekha', x: 67, y: 22 },
-  { id: 'makarov', name: 'Вячеслав Макаров', title: 'Ведущий шоу «Маска» и «Аватар»', year: '2026', fact: 'Сольный концерт в Новосибирске — наши артисты в номерах программы.', past: 'makarov', x: 79, y: 64 },
-  { id: 'gazmanov', name: 'Олег Газманов', title: 'Народный артист России', fact: 'Флаг‑шоу на песню «Вперёд, Россия» — Театр танца Андрея Степанова.', past: 'gazmanov', x: 92, y: 30 },
+  { id: 'pyekha', name: 'Стас Пьеха', year: '2026', fact: 'Юбилейный концерт в Новосибирске и лучшие хореографические коллективы Новосибирска.', past: 'pyekha', x: 67, y: 22 },
+  { id: 'makarov', name: 'Вячеслав Макаров', title: 'Ведущий шоу «Маска» и «Аватар»', year: '2026', fact: 'Сольный концерт и самые яркие творческие коллективы Новосибирска.', past: 'makarov', x: 79, y: 64 },
+  { id: 'gazmanov', name: 'Олег Газманов', title: 'Народный артист России', year: '2024 · 2025', fact: 'Флаг‑шоу на песню «Вперёд, Россия» — Театр танца Андрея Степанова.', past: 'gazmanov-2025', x: 92, y: 30 },
 ];
 
 // Прошедшие выступления — по три кадра на событие («чтобы у всех было одинаково, три фотографии»), только год
 export type Past = { id: string; year?: string; title: string; sub: string; place?: string; photos: [MediaId, MediaId, MediaId] };
 export const PAST: Past[] = [
-  { id: 'makarov', year: '2026', title: 'Вячеслав Макаров', sub: 'Сольный концерт ведущего шоу «Маска» и «Аватар»', place: 'Новосибирск', photos: ['makarov-1', 'makarov-2', 'makarov-3'] },
-  { id: 'pyekha', year: '2026', title: 'Стас Пьеха', sub: 'Юбилейный концерт — хореография к номерам', place: 'Новосибирск', photos: ['pyekha-1', 'pyekha-2', 'pyekha-3'] },
+  { id: 'makarov', year: '2026', title: 'Вячеслав Макаров', sub: 'Сольный концерт и самые яркие творческие коллективы Новосибирска', place: 'Новосибирск', photos: ['makarov-1', 'makarov-2', 'makarov-3'] },
+  { id: 'pyekha', year: '2026', title: 'Стас Пьеха', sub: 'Юбилейный концерт в Новосибирске и лучшие хореографические коллективы Новосибирска', place: 'Новосибирск', photos: ['pyekha-1', 'pyekha-2', 'pyekha-3'] },
   { id: 'valeriya', year: '2026', title: 'Валерия', sub: 'Народная артистка России · концерт в Доме учёных', place: 'Новосибирск', photos: ['valeriya-1', 'valeriya-2', 'valeriya-3'] },
-  { id: 'turichenko', year: '2025', title: 'Кирилл Туриченко', sub: 'Концерт с участием коллективов центра', photos: ['turichenko-2', 'turichenko-1', 'turichenko-3'] },
-  { id: 'aldonina', year: '2025', title: 'Вера Алдонина', sub: '«Из Сибири с любовью», Музей Победы', place: 'Москва', photos: ['vera-1', 'vera-2', 'vera-3'] },
-  { id: 'sukhankina', year: '2024', title: 'Маргарита Суханкина', sub: '«Музыка нас связала»', photos: ['sukhankina-1', 'sukhankina-2', 'sukhankina-3'] },
-  { id: 'devyatova', year: '2024', title: 'Марина Девятова', sub: 'Заслуженная артистка России', photos: ['devyatova-1', 'devyatova-2', 'devyatova-3'] },
-  // год Анна не указала, в файлах даты съёмки нет
-  { id: 'gazmanov', title: 'Олег Газманов', sub: 'Народный артист России · флаг‑шоу', photos: ['gazmanov-1', 'gazmanov-2', 'gazmanov-3'] },
+  // «с ним мы работали в 2024 и 2025 г.», «такая же подпись будет и в 2024 и 2025» (чат 03.12.2026)
+  { id: 'gazmanov-2025', year: '2025', title: 'Олег Газманов', sub: 'Народный артист России · флаг‑шоу', photos: ['gazm25-1', 'gazm25-2', 'gazm25-3'] },
+  { id: 'turichenko', year: '2025', title: 'Кирилл Туриченко', sub: 'Творческие коллективы поддерживают Кирилла на первом сольном туре по Сибири', photos: ['turichenko-2', 'turichenko-3', 'turichenko-1'] },
+  { id: 'aldonina', year: '2025', title: 'Вера Алдонина', sub: 'Концертная программа «Из Сибири с любовью»', place: 'Москва, Музей Победы', photos: ['vera-1', 'vera-2', 'vera-3'] },
+  // «там, где флаги на набережной, это 2024»
+  { id: 'gazmanov-2024', year: '2024', title: 'Олег Газманов', sub: 'Народный артист России · флаг‑шоу', photos: ['gazmanov-1', 'gazmanov-2', 'gazmanov-3'] },
+  { id: 'sukhankina', year: '2024', title: 'Маргарита Суханкина', sub: 'Танцуем хиты с заслуженной артисткой России', photos: ['sukhankina-1', 'sukhankina-2', 'sukhankina-3'] },
+  { id: 'devyatova', year: '2024', title: 'Марина Девятова', sub: 'Театр танца Андрея Степанова на одной сцене с заслуженной артисткой России', photos: ['devyatova-1', 'devyatova-2', 'devyatova-3'] },
 ];
 
 // под ключ: «проживание, трансфер, участие в концерте, экскурсия — участникам, педагогам и сопровождающим»,
@@ -198,11 +200,16 @@ export const SERVICES: { title: string; text?: string; photo: MediaId }[] = [
   { title: 'Мастер-классы', photo: 'g-reh-1' },
 ];
 
-export const PARTNERS: { name: string; role?: string; city?: string; href?: string; site?: string; logo?: { src: string; w: number; h: number; round?: boolean }; mark?: string }[] = [
-  { name: 'НП Театр танца Андрея Степанова', href: 'https://vk.ru/stepanovdance', site: 'ВКонтакте', logo: { src: '/media/partners/ttas.webp', w: 320, h: 320, round: true } },
-  { name: 'МИТИС Медиа', role: 'Студия звукозаписи', city: 'Москва, Новосибирск', href: 'https://mitis-records.ru/', site: 'mitis-records.ru', logo: { src: '/media/partners/mitis.webp', w: 760, h: 140 } },
-  { name: 'Яна Полковникова', role: 'Видеограф', city: 'Новосибирск', mark: 'ЯП' },
-  { name: 'Пётр Колчин', role: 'Фотограф, видеограф', city: 'Москва', href: 'https://vk.ru/kolchin.peter', site: 'ВКонтакте', mark: 'ПК' },
+export type Partner = { name: string; role?: string; city?: string; href?: string; site?: string; logo?: { src: string; w: number; h: number; kind: 'wide' | 'round' | 'tile' }; mark?: string };
+// порядок — по просьбе Анны 03.12.2026: «Музей Победы самым первым, потом ТтАС, потом Наумову, потом всех остальных»
+export const PARTNERS: Partner[] = [
+  { name: 'Музей Победы', city: 'Москва', href: 'https://victorymuseum.ru/', site: 'victorymuseum.ru', logo: { src: '/media/partners/museum.webp', w: 480, h: 155, kind: 'wide' } },
+  { name: 'НП Театр танца Андрея Степанова', href: 'https://vk.ru/stepanovdance', site: 'ВКонтакте', logo: { src: '/media/partners/ttas.webp', w: 320, h: 320, kind: 'round' } },
+  { name: 'Наумова Анна Андреевна', role: 'Главный балетмейстер «Театра танца Андрея Степанова», режиссёр‑постановщик концертной программы «Из Сибири с любовью»', logo: { src: '/media/partners/naumova.webp', w: 240, h: 240, kind: 'round' } },
+  { name: 'МИТИС Медиа', role: 'Студия звукозаписи', city: 'Москва, Новосибирск', href: 'https://mitis-records.ru/', site: 'mitis-records.ru', logo: { src: '/media/partners/mitis.webp', w: 760, h: 140, kind: 'wide' } },
+  { name: 'Яна Полковникова', role: 'Рилсмейкер', city: 'Новосибирск', href: 'https://vk.ru/yapolkovnikova', site: 'ВКонтакте', logo: { src: '/media/partners/yana.webp', w: 240, h: 240, kind: 'tile' } },
+  { name: 'Пётр Колчин', role: 'Фотограф, видеограф', city: 'Москва', href: 'https://vk.ru/kolchin.peter', site: 'ВКонтакте', logo: { src: '/media/partners/kolchin.webp', w: 420, h: 290, kind: 'wide' } },
+  { name: 'Дуэт «МКС»', city: 'Новосибирск', logo: { src: '/media/partners/mks.webp', w: 420, h: 130, kind: 'wide' } },
 ];
 
 export const FILTERS = ['Все', 'На сцене', 'За кулисами', 'Со звёздами'] as const;
@@ -223,7 +230,7 @@ export const GALLERY: { id: MediaId; tag: Exclude<Filter, 'Все'>; caption: st
   { id: 'g-pink-girls', tag: 'На сцене', caption: 'Розовые платья и короны' },
   { id: 'g-back-1', tag: 'За кулисами', caption: 'Балерины за кулисами' },
   { id: 'g-green-run', tag: 'На сцене', caption: 'Зелёные и красные сарафаны' },
-  { id: 'turichenko-2', tag: 'Со звёздами', caption: 'С Кириллом Туриченко' },
+  { id: 'turichenko-3', tag: 'Со звёздами', caption: 'С Кириллом Туриченко' },
   { id: 'g-blue-kids', tag: 'На сцене', caption: 'Голубые платья' },
   { id: 'g-reh-3', tag: 'За кулисами', caption: 'Пара слов до выхода' },
   { id: 'g-modern', tag: 'На сцене', caption: 'Современный номер' },
@@ -232,6 +239,7 @@ export const GALLERY: { id: MediaId; tag: Exclude<Filter, 'Все'>; caption: st
   { id: 'g-reh-4', tag: 'За кулисами', caption: 'Репетиция' },
   { id: 'g-orange-wide', tag: 'На сцене', caption: 'Номер с полотнами · общий план' },
   { id: 'sukhankina-2', tag: 'Со звёздами', caption: 'После концерта Маргариты Суханкиной' },
+  { id: 'gazm25-1', tag: 'Со звёздами', caption: 'С Олегом Газмановым' },
   { id: 'g-flowers', tag: 'На сцене', caption: 'Цветочные арки' },
   { id: 'g-back-3', tag: 'За кулисами', caption: 'Перед концертом Маргариты Суханкиной' },
   { id: 'winter-green', tag: 'На сцене', caption: 'Народный танец' },
@@ -263,6 +271,16 @@ export const VIDEOS = [
   { src: '/media/video/stage-blue.mp4', poster: 'poster-stage-blue' as MediaId, caption: 'Голубые костюмы · Музей Победы' },
   { src: '/media/video/stage-brown.mp4', poster: 'poster-stage-brown' as MediaId, caption: 'Танец в коричневых костюмах · Музей Победы' },
   { src: '/media/video/stage-finale.mp4', poster: 'poster-stage-finale' as MediaId, caption: 'Финал программы · Зал Полководцев' },
+  { src: '/media/video/gazmanov-flags.mp4', poster: 'poster-gazmanov-flags' as MediaId, caption: 'Флаг‑шоу · концерт Олега Газманова, 2025' },
+];
+
+// папка «видео со сцены» на Диске (Анна, 03.12.2026): концертные записи — по клику, со звуком
+export const CONCERTS: { src: string; poster: MediaId; label: string }[] = [
+  { src: '/media/video/pyekha-final.mp4', poster: 'poster-pyekha-final', label: 'Стас Пьеха · финал «Мы вместе» · 2026' },
+  { src: '/media/video/valeriya-metelitsa.mp4', poster: 'poster-valeriya-metelitsa', label: 'Валерия · «Метелица» · 2026' },
+  { src: '/media/video/gazmanov-rossiya.mp4', poster: 'poster-gazmanov-rossiya', label: 'Олег Газманов · песня «Россия» с флаг‑шоу' },
+  { src: '/media/video/pyekha-deti-petra.mp4', poster: 'poster-pyekha-deti-petra', label: 'Стас Пьеха · «Дети Петра» · 2026' },
+  { src: '/media/video/pyekha-dumat.mp4', poster: 'poster-pyekha-dumat', label: 'Стас Пьеха · «Думать о ней» · 2026' },
 ];
 
 export const JOIN = {
@@ -297,6 +315,14 @@ export const NEXT = {
     { k: 'Высокий статус', v: 'Участие в программе такого уровня — это значимая строчка в портфолио коллектива и серьёзный шаг в творческом развитии, благодарственные письма за подписью генерального директора Музея.' },
     { k: 'Профессиональная поддержка', v: 'Мы обеспечим полную организационную и координационную поддержку: от согласования номера, встречи, размещения и сопровождения на площадке.' },
   ],
+  // «в блок про 2 мая обязательно добавить перед проф. поддержкой блок «режиссёр-постановщик»» (чат 03.12.2026)
+  director: {
+    k: 'Режиссёр‑постановщик',
+    name: 'Наумова Анна Андреевна',
+    photo: 'naumova' as MediaId,
+    short: 'Главный балетмейстер «Театра танца Андрея Степанова», режиссёр‑постановщик концертной программы «Из Сибири с любовью».',
+    bio: 'Лауреат всероссийских и международных конкурсов, чемпион Европы по модерн‑танцу в рамках World Dance Convention, участник гала‑концерта «Новые имена, прежние идеалы» в Государственном Кремлёвском дворце. Балетмейстер‑постановщик хореографических композиций в концертных программах Государственного академического Сибирского русского народного хора, Марины Девятовой, Маргариты Суханкиной, Олега Газманова, Кевина МакКоя, Стаса Пьехи, Вячеслава Макарова. Новосибирск.',
+  },
   closing: 'Будем очень рады, если вы и ваш коллектив станете частью этого важного события.',
   cta: 'Заявить коллектив',
   wa: 'Написать в WhatsApp',

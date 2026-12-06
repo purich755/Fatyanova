@@ -1,4 +1,4 @@
-// № 02 — «Программа вечера». Лист программки наезжает на сцену; оглавление с отточиями = якорная навигация.
+// № 02 — «Познакомимся?» (было «Программа вечера», Анна попросила заменить 03.12.2026). Лист программки наезжает на сцену; оглавление с отточиями = якорная навигация.
 import { PROGRAM, SITE } from '@/lib/data';
 
 export default function ProgramIndex() {
@@ -11,7 +11,7 @@ export default function ProgramIndex() {
             <br /> представляет
           </p>
           <h2 className="h2 program-title" id="program-title" data-split>
-            Программа <em>вечера</em>
+            <em>Познакомимся?</em>
           </h2>
           <p className="mono-sm program-note" data-rv>
             Для руководителей и педагогов детских коллективов

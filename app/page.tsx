@@ -33,7 +33,7 @@ export default function Page() {
   return (
     <>
       <a href="#program" className="skip">
-        К программе
+        К оглавлению
       </a>
       <Preloader />
       <Header />
