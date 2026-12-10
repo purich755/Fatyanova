@@ -1,0 +1,6 @@
+# Содержимое сайта из админки: site.json всегда свежий (без кэша), загруженные фото — надолго
+<IfModule mod_headers.c>
+  <FilesMatch "\.json$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

@@ -3,7 +3,8 @@
 // перетаскивание с инерцией, кнопки «назад/вперёд», лупа 2× (колесо не перехватываем: кадров почти полсотни), фильтры (Flip), лайтбокс.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Flip, gsap, prefersReduced } from '@/lib/gsap';
-import { FILTERS, GALLERY, type Filter } from '@/lib/data';
+import { FILTERS, type Filter } from '@/lib/data';
+import { imgKey, useContent } from '@/lib/content';
 import Photo from './Photo';
 import Lightbox from './Lightbox';
 import StageVideos from './StageVideos';
@@ -15,7 +16,9 @@ export default function ContactSheet() {
   const [filter, setFilter] = useState<Filter>('Все');
   const [lb, setLb] = useState<{ i: number; origin: HTMLElement | null } | null>(null);
 
-  const items = GALLERY.filter((g) => filter === 'Все' || g.tag === filter);
+  // кадры — из админки (public/content/site.json)
+  const GALLERY = useContent().c.gallery.map((g, i) => ({ ...g, key: `${imgKey(g.img)}~${i}` }));
+  const items = GALLERY.filter((g) => filter === 'Все' || g.tag === filter).map((g) => ({ id: g.img, caption: g.caption, key: g.key }));
 
   const choose = (f: Filter) => {
     if (f === filter) return;
@@ -190,12 +193,12 @@ export default function ContactSheet() {
           <ul className="film-row">
             {GALLERY.map((g, i) => {
               const off = !(filter === 'Все' || g.tag === filter);
-              const vi = items.findIndex((x) => x.id === g.id);
+              const vi = items.findIndex((x) => x.key === g.key);
               return (
-                <li className="frame" key={g.id} data-flip-id={g.id} data-off={off ? '' : undefined} hidden={off}>
+                <li className="frame" key={g.key} data-flip-id={g.key} data-off={off ? '' : undefined} hidden={off}>
                   <button type="button" className="frame-btn" onClick={(e) => setLb({ i: vi, origin: e.currentTarget })} aria-label={`Открыть кадр ${String(i + 1).padStart(2, '0')}: ${g.caption}`}>
                     <span className="frame-img">
-                      <Photo id={g.id} sizes="(max-width: 767px) 60vw, 24vw" className="fill" draggable={false} />
+                      <Photo id={g.img} sizes="(max-width: 767px) 60vw, 24vw" className="fill" draggable={false} />
                     </span>
                   </button>
                   <span className="frame-meta mono-sm" aria-hidden="true">

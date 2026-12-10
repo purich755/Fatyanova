@@ -5,19 +5,20 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { gsap, prefersReduced } from '@/lib/gsap';
 import { lockScroll } from '@/lib/smooth-scroll';
-import { MEDIA, type MediaId } from '@/lib/media';
-import { mediaSrc } from './Photo';
+import { MEDIA } from '@/lib/media';
+import type { Img } from '@/lib/content';
+import { imgLarge, imgSize, mediaSrc, uploadSet } from './Photo';
 
-type Item = { id: MediaId; caption: string };
+type Item = { id: Img; caption: string };
 
-const srcset = (id: MediaId, ext: 'avif' | 'webp') => MEDIA[id].widths.map((w) => `${mediaSrc(id, w, ext)} ${w}w`).join(', ');
+const srcset = (id: Img, ext: 'avif' | 'webp' = 'webp') => (typeof id === 'string' ? MEDIA[id].widths.map((w) => `${mediaSrc(id, w, ext)} ${w}w`).join(', ') : uploadSet(id));
 
 export default function Lightbox({ items, index, origin, onClose, onIndex }: { items: Item[]; index: number; origin: HTMLElement | null; onClose: () => void; onIndex: (i: number) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const imgWrap = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   const item = items[index];
-  const m = MEDIA[item.id];
+  const m = imgSize(item.id);
 
   const go = useCallback((d: number) => onIndex((index + d + items.length) % items.length), [index, items.length, onIndex]);
 
@@ -110,9 +111,9 @@ export default function Lightbox({ items, index, origin, onClose, onIndex }: { i
       <div className="lb-bg" />
       <div className="lb-stage">
         <div className="lb-img" ref={imgWrap} style={{ aspectRatio: `${m.w} / ${m.h}` }}>
-          <picture key={item.id}>
-            <source type="image/avif" srcSet={srcset(item.id, 'avif')} sizes="100vw" />
-            <img src={mediaSrc(item.id, m.widths[m.widths.length - 1])} srcSet={srcset(item.id, 'webp')} sizes="100vw" alt={m.alt} width={m.w} height={m.h} draggable={false} />
+          <picture key={typeof item.id === 'string' ? item.id : item.id.src}>
+            {typeof item.id === 'string' && <source type="image/avif" srcSet={srcset(item.id, 'avif')} sizes="100vw" />}
+            <img src={imgLarge(item.id)} srcSet={srcset(item.id)} sizes="100vw" alt={m.alt} width={m.w} height={m.h} draggable={false} />
           </picture>
         </div>
       </div>

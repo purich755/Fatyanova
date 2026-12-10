@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { gsap } from '@/lib/gsap';
 import { CASE } from '@/lib/data';
+import { dateText, titleTail, upcoming, useContent } from '@/lib/content';
 import { lines } from '@/lib/text';
 import Photo from './Photo';
 import StarsCanvas from './StarsCanvas';
@@ -13,6 +14,7 @@ const CASE_PIN = '(min-width: 900px) and (min-height: 700px) and (prefers-reduce
 export default function CaseSiberia() {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
+  const next = upcoming(useContent())[0];
   const [burst, setBurst] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   // у каждой программы свои кадры; пин-сцена читает подписи текущей программы
@@ -170,9 +172,11 @@ export default function CaseSiberia() {
               </span>
               <span className="case-cap-t">{t.frames[0].caption}</span>
             </div>
-            <a href="#events" className="link-u case-next">
-              Следующая программа — 2 мая 2027, День Победы <span aria-hidden="true">→</span>
-            </a>
+            {next && (
+              <a href="#events" className="link-u case-next">
+                Следующая программа — {dateText(next.date)}, {titleTail(next.title)} <span aria-hidden="true">→</span>
+              </a>
+            )}
           </div>
         </div>
       </div>

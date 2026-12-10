@@ -167,4 +167,7 @@ export const MEDIA: Record<MediaId, MediaItem> = ${JSON.stringify(Object.fromEnt
 `;
 fs.mkdirSync('lib', { recursive: true });
 fs.writeFileSync('lib/media.ts', ts);
+// для админки: какие встроенные фото есть и их размеры (миниатюры и проверка ссылок)
+fs.mkdirSync('public/content', { recursive: true });
+fs.writeFileSync('public/content/media.json', JSON.stringify(Object.fromEntries(entries.map((e) => [e.id, { w: e.w, h: e.h, widths: e.widths, alt: e.alt }]))));
 console.log('lib/media.ts', entries.length);

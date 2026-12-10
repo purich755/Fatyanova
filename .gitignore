@@ -5,3 +5,7 @@ raw
 *.tsbuildinfo
 next-env.d.ts
 .claude
+admin/config.php
+admin/data/*
+!admin/data/.htaccess
+deploy

@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger, SplitText, prefersReduced, PIN_QUERY } from '@/lib/gsap';
 import { HERO } from '@/lib/data';
+import { dateText, upcoming, useContent, venueShort } from '@/lib/content';
 import { asset } from '@/lib/base';
 import { rich } from '@/lib/text';
 import Photo from './Photo';
@@ -14,6 +15,9 @@ import VenuesTicker from './VenuesTicker';
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  // ближайшее событие — из админки
+  const next = upcoming(useContent())[0];
+  const nextWhere = next ? venueShort(next.venue) || next.city : '';
 
   // видео — после load: на телефонах облегчённая версия, при reduced-motion и Save-Data остаётся кадр
   useEffect(() => {
@@ -96,10 +100,10 @@ export default function Hero() {
         <div className="hero-dim" aria-hidden="true" />
 
         <div className="hero-copy wrap">
-          <a href="#events" className="hero-next mono-sm" data-hero-fade>
+          <a href="#events" className="hero-next mono-sm" data-hero-fade style={next ? undefined : { visibility: 'hidden' }} aria-hidden={next ? undefined : true} tabIndex={next ? undefined : -1}>
             <span className="hero-next-dot" aria-hidden="true" />
-            <span className="hero-next-full">{HERO.next}</span>
-            <span className="hero-next-short">{HERO.nextShort}</span>
+            <span className="hero-next-full">{next ? `Ближайшая программа · ${dateText(next.date)} · ${nextWhere}` : ''}</span>
+            <span className="hero-next-short">{next ? `${dateText(next.date)} · ${nextWhere}` : ''}</span>
             <span aria-hidden="true">→</span>
           </a>
           {/* строки заданы явно: подмена шрифта не меняет переносы и не сдвигает прижатый к низу блок (CLS) */}

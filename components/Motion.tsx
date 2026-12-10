@@ -94,6 +94,7 @@ export default function Motion() {
     const refresh = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refresh);
     window.addEventListener('load', refresh);
+    window.addEventListener('content-updated', refresh);
     // якорь в адресе при загрузке
     if (location.hash.length > 1) {
       const t = document.querySelector<HTMLElement>(location.hash);

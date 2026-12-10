@@ -5,15 +5,16 @@
 // у каждого события год, название и ровно три кадра («чтобы у всех было одинаково»), кадры открываются в лайтбоксе.
 import { useEffect, useRef, useState } from 'react';
 import { gsap, prefersReduced } from '@/lib/gsap';
-import { PAST, STARS, type Past } from '@/lib/data';
-import { MEDIA } from '@/lib/media';
+import { archive, starLayout, useContent, type StarEvent } from '@/lib/content';
+import { imgKey } from '@/lib/content';
+import { imgSize } from './Photo';
 import Photo from './Photo';
 import StarsCanvas from './StarsCanvas';
 import Lightbox from './Lightbox';
 
 // линия созвездия в координатах 1000×600 (x, y звёзд — проценты)
 const VB = { w: 1000, h: 600 };
-const LINE = 'M' + STARS.map((s) => `${(s.x / 100) * VB.w} ${(s.y / 100) * VB.h}`).join('L');
+type Past = StarEvent & { name: string };
 
 function highlight(id: string) {
   const row = document.getElementById(`past-${id}`);
@@ -28,6 +29,11 @@ export default function PastShows() {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const [lb, setLb] = useState<{ past: Past; i: number; origin: HTMLElement | null } | null>(null);
+  // звёзды и выступления — из админки (public/content/site.json)
+  const { c } = useContent();
+  const STARS = starLayout(c.stars);
+  const PAST = archive(c.stars);
+  const LINE = 'M' + STARS.map((s) => `${(s.x / 100) * VB.w} ${(s.y / 100) * VB.h}`).join('L');
 
   useEffect(() => {
     const el = ref.current!;
@@ -51,7 +57,7 @@ export default function PastShows() {
     setActive(i);
     setOpen(true);
   };
-  const s = STARS[active];
+  const s = STARS[Math.min(active, STARS.length - 1)];
 
   return (
     <section className="sky-sec stage" id="stars" ref={ref} data-tone="stage" aria-labelledby="stars-title">
@@ -86,14 +92,14 @@ export default function PastShows() {
             >
               <span className="star-dot" aria-hidden="true" />
               <span className="star-name">{st.name}</span>
-              {st.year && <span className="star-year mono-sm">{st.year}</span>}
+              {st.years && <span className="star-year mono-sm">{st.years}</span>}
             </button>
           ))}
         </div>
         <aside className="sky-card paper" id="sky-card" aria-live="polite">
           <p className="mono-sm sky-card-k">
             Звезда № {active + 1} из {STARS.length}
-            {s.year ? ` · ${s.year}` : ''}
+            {s.years ? ` · ${s.years}` : ''}
           </p>
           <h3 className="h3 sky-card-name">{s.name}</h3>
           {s.title && <p className="sky-card-title">{s.title}</p>}
@@ -112,7 +118,7 @@ export default function PastShows() {
       <ol className="wrap star-list" aria-label="Звёзды, с которыми выступали коллективы центра">
         {STARS.map((st) => (
           <li key={st.id} className="star-row">
-            <span className="star-row-y mono-sm">{st.year ?? '✦'}</span>
+            <span className="star-row-y mono-sm">{st.years || '✦'}</span>
             <span className="star-row-main">
               <span className="star-row-name">{st.name}</span>
               {st.title && <span className="star-row-title">{st.title}</span>}
@@ -132,16 +138,16 @@ export default function PastShows() {
         <ol className="past-list">
           {PAST.map((p) => (
             <li className="past-item" id={`past-${p.id}`} key={p.id} data-rv>
-              <span className="past-year">{p.year ?? <span aria-hidden="true">✦</span>}</span>
+              <span className="past-year">{p.year || <span aria-hidden="true">✦</span>}</span>
               <div className="past-text">
-                <h3 className="past-title">{p.title}</h3>
-                <p className="past-sub">{p.sub}</p>
+                <h3 className="past-title">{p.name}</h3>
+                <p className="past-sub">{p.caption}</p>
                 {p.place && <p className="past-place mono-sm">{p.place}</p>}
               </div>
               <ul className="past-photos">
                 {p.photos.map((id, i) => (
-                  <li key={id}>
-                    <button type="button" className="past-ph" onClick={(e) => setLb({ past: p, i, origin: e.currentTarget })} aria-label={`Открыть фото ${i + 1} из 3: ${MEDIA[id].alt}`}>
+                  <li key={`${imgKey(id)}~${i}`}>
+                    <button type="button" className="past-ph" onClick={(e) => setLb({ past: p, i, origin: e.currentTarget })} aria-label={`Открыть фото ${i + 1} из ${p.photos.length}: ${imgSize(id).alt}`}>
                       <Photo id={id} sizes="(max-width: 767px) 78vw, (max-width: 1099px) 30vw, 21vw" className="fill" />
                     </button>
                   </li>
@@ -154,7 +160,7 @@ export default function PastShows() {
 
       {lb && (
         <Lightbox
-          items={lb.past.photos.map((id) => ({ id, caption: [lb.past.title, lb.past.year].filter(Boolean).join(' · ') }))}
+          items={lb.past.photos.map((id) => ({ id, caption: [lb.past.name, lb.past.year].filter(Boolean).join(' · ') }))}
           index={lb.i}
           origin={lb.origin}
           onClose={() => setLb(null)}
