@@ -102,12 +102,13 @@ export default function Hero() {
         <div className="hero-dim" aria-hidden="true" />
 
         <div className="hero-copy wrap">
-          <a href="#events" className="hero-next mono-sm" data-hero-fade style={next ? undefined : { visibility: 'hidden' }} aria-hidden={next ? undefined : true} tabIndex={next ? undefined : -1}>
-            <span className="hero-next-dot" aria-hidden="true" />
-            <span className="hero-next-full">{next ? `Ближайшая программа · ${dateText(next.date)} · ${nextWhere}` : ''}</span>
-            <span className="hero-next-short">{next ? `${dateText(next.date)} · ${nextWhere}` : ''}</span>
-            <span aria-hidden="true">→</span>
-          </a>
+          {/* анонс — строкой из программки, без «таблетки» с мигающей точкой (просьба Артёма 14.12.2026) */}
+          <p className="hero-next" data-hero-fade style={next ? undefined : { visibility: 'hidden' }} aria-hidden={next ? undefined : true}>
+            Следующий выход —{' '}
+            <a href="#events" tabIndex={next ? undefined : -1}>
+              {next ? `${dateText(next.date)}, ${nextWhere}` : ''}
+            </a>
+          </p>
           {/* строки заданы явно: подмена шрифта не меняет переносы и не сдвигает прижатый к низу блок (CLS) */}
           <p className="mono hero-kicker" data-hero-fade>
             <span>{kicker[0]}</span>

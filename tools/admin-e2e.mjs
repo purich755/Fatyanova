@@ -136,7 +136,7 @@ await site.waitForFunction(() => document.querySelectorAll('.next-card').length 
 ok('на сайте 2 афиши', (await site.locator('.next-card').count()) === 2);
 ok('новая афиша с курсивом', (await site.locator('.next-title em').allTextContents()).some((t) => t.includes('гала')));
 ok('два абзаца описания', (await site.locator('.next-card').nth(1).locator('.next-lead').count()) === 2);
-ok('плашка — ближайшая (2 мая 2027)', (await site.textContent('.hero-next-full')).includes('2 мая 2027'));
+ok('плашка — ближайшая (2 мая 2027)', (await site.textContent('.hero-next')).includes('2 мая 2027'));
 ok('галерея 49 кадров', (await site.locator('.frame').count()) === 49);
 ok('первый кадр — загруженный', ((await site.locator('.frame img').first().getAttribute('src')) || '').includes('content/uploads/'));
 ok('9 звёзд в созвездии', (await site.locator('.star-row').count()) === 9, String(await site.locator('.star-row').count()));

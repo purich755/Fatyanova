@@ -2234,51 +2234,29 @@ html[data-bell='seen'] .pl {
    Анонс 2 мая 2027: плашка в hero, строка-вкладыш в оглавлении, вкладыш
    ===================================================================== */
 .hero-next {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 22px;
-  padding: 9px 16px 9px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 193, 77, 0.55);
-  background: rgba(10, 8, 14, 0.45);
+  margin: 0 0 18px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+.hero-next a {
   color: var(--paper);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition:
-    background-color 0.3s var(--ease),
-    color 0.3s var(--ease);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ramp) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.3s, color 0.3s;
 }
-.hero-next:hover {
-  background: var(--ramp);
-  color: var(--ink);
-}
-.hero-next-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ramp);
-  box-shadow: 0 0 0 0 rgba(255, 193, 77, 0.7);
-  animation: next-pulse 2.2s ease-out infinite;
-}
-.hero-next:hover .hero-next-dot {
-  background: var(--ink);
-}
-@keyframes next-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 193, 77, 0.65);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 10px rgba(255, 193, 77, 0);
-  }
+.hero-next a:hover {
+  color: var(--ramp);
+  text-decoration-color: var(--ramp);
 }
 @media (max-width: 767px) {
   .hero-next {
-    font-size: 10.5px;
-    padding: 8px 12px 8px 10px;
-    margin-bottom: 16px;
-    letter-spacing: 0.04em;
+    margin-bottom: 14px;
+    font-size: 16px;
   }
 }
 
@@ -2802,19 +2780,10 @@ html[data-bell='seen'] .pl {
 .hero-next {
   white-space: nowrap;
 }
-.hero-next-short {
-  display: none;
-}
 .hero-kicker span {
   white-space: nowrap;
 }
 @media (max-width: 767px) {
-  .hero-next-full {
-    display: none;
-  }
-  .hero-next-short {
-    display: inline;
-  }
   .hero-kicker span {
     display: block;
   }
