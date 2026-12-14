@@ -1,0 +1,615 @@
+{
+  "_": "Что и как можно менять в админке. Читают и admin.js (формы), и lib/validate.php (проверка перед записью). Типы: text, area, lines (по пункту на строку), url, email, select, image, video, list (fields или of: video), object, id.",
+  "tabs": [
+    {
+      "id": "hero",
+      "title": "Первый экран",
+      "blocks": [
+        {
+          "key": "hero",
+          "title": "Первый экран",
+          "help": "То, что человек видит сразу, как открыл сайт. Ближайшая афиша в плашке над заголовком берётся сама — из вкладки «Афиши».",
+          "type": "object",
+          "fields": [
+            {
+              "k": "kicker",
+              "label": "Строчки над заголовком",
+              "type": "lines",
+              "max": 200,
+              "hint": "Две короткие строчки, каждая с новой строки."
+            },
+            {
+              "k": "title",
+              "label": "Заголовок",
+              "type": "lines",
+              "max": 120,
+              "required": true,
+              "hint": "Каждая строка заголовка — с новой строки. Слово в *звёздочках* будет золотым курсивом."
+            },
+            {
+              "k": "lead",
+              "label": "Текст под заголовком",
+              "type": "area",
+              "max": 600
+            },
+            {
+              "k": "cta",
+              "label": "Надпись на кнопке",
+              "type": "text",
+              "max": 40,
+              "required": true
+            },
+            {
+              "k": "video",
+              "label": "Видео на фоне",
+              "type": "video",
+              "hint": "Идёт без звука по кругу. Лучше короткий ролик 10–30 секунд, снятый горизонтально."
+            }
+          ]
+        },
+        {
+          "key": "venues",
+          "title": "Бегущая строка площадок",
+          "help": "Внизу первого экрана бегут названия площадок.",
+          "type": "lines",
+          "max": 600,
+          "hint": "Каждая площадка — с новой строки."
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "title": "О нас",
+      "blocks": [
+        {
+          "key": "about",
+          "title": "О нас",
+          "type": "object",
+          "fields": [
+            {
+              "k": "intro",
+              "label": "Первая фраза (крупно, курсивом)",
+              "type": "area",
+              "max": 300,
+              "required": true
+            },
+            {
+              "k": "video",
+              "label": "Ролик",
+              "type": "video",
+              "hint": "Включается по нажатию, со звуком."
+            },
+            {
+              "k": "text",
+              "label": "Текст",
+              "type": "area",
+              "max": 2000
+            },
+            {
+              "k": "offerTitle",
+              "label": "Заголовок списка",
+              "type": "text",
+              "max": 120
+            },
+            {
+              "k": "offer",
+              "label": "Список",
+              "type": "lines",
+              "max": 2000,
+              "hint": "Каждый пункт — с новой строки."
+            },
+            {
+              "k": "closing",
+              "label": "Последняя фраза (над подписью)",
+              "type": "area",
+              "max": 300
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "title": "Афиши",
+      "special": "events",
+      "blocks": [
+        {
+          "key": "pobeda",
+          "title": "Блок «Почему стоит участвовать»",
+          "help": "Ролик, доводы и режиссёр‑постановщик. Показывается под той афишей, у которой отмечена галочка «Показать под афишей блок „Почему стоит участвовать“».",
+          "type": "object",
+          "fields": [
+            {
+              "k": "video",
+              "label": "Ролик",
+              "type": "video"
+            },
+            {
+              "k": "whyTitle",
+              "label": "Заголовок",
+              "type": "area",
+              "max": 200
+            },
+            {
+              "k": "why",
+              "label": "Доводы",
+              "type": "list",
+              "max": 12,
+              "itemLabel": "k",
+              "add": "+ Добавить довод",
+              "fields": [
+                {
+                  "k": "k",
+                  "label": "Коротко",
+                  "type": "text",
+                  "max": 80,
+                  "required": true
+                },
+                {
+                  "k": "v",
+                  "label": "Подробно",
+                  "type": "area",
+                  "max": 800
+                }
+              ]
+            },
+            {
+              "k": "director",
+              "label": "Режиссёр‑постановщик (стоит перед последним доводом)",
+              "type": "object",
+              "fields": [
+                {
+                  "k": "k",
+                  "label": "Подпись слева",
+                  "type": "text",
+                  "max": 60
+                },
+                {
+                  "k": "name",
+                  "label": "Имя",
+                  "type": "text",
+                  "max": 100,
+                  "hint": "Если стереть имя, блок режиссёра не покажется."
+                },
+                {
+                  "k": "photo",
+                  "label": "Фото",
+                  "type": "image"
+                },
+                {
+                  "k": "short",
+                  "label": "Коротко",
+                  "type": "area",
+                  "max": 400
+                },
+                {
+                  "k": "bio",
+                  "label": "Подробно",
+                  "type": "area",
+                  "max": 2000
+                }
+              ]
+            },
+            {
+              "k": "closing",
+              "label": "Последняя фраза",
+              "type": "area",
+              "max": 300
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "title": "Галерея и видео",
+      "special": "gallery",
+      "blocks": [
+        {
+          "key": "videos",
+          "title": "Видео со сцены (короткие, в ленте)",
+          "help": "Идут без звука по кругу, звук включается кнопкой. Лучше вертикальные ролики до минуты.",
+          "type": "list",
+          "max": 12,
+          "itemLabel": "label",
+          "add": "+ Добавить видео",
+          "of": "video"
+        },
+        {
+          "key": "concerts",
+          "title": "Концертные записи",
+          "help": "Полные номера со звуком, включаются по нажатию. Первая запись — крупно.",
+          "type": "list",
+          "max": 12,
+          "itemLabel": "label",
+          "add": "+ Добавить запись",
+          "of": "video"
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "title": "Из Сибири с любовью",
+      "blocks": [
+        {
+          "key": "case",
+          "title": "Из Сибири с любовью",
+          "type": "object",
+          "fields": [
+            {
+              "k": "title",
+              "label": "Заголовок",
+              "type": "lines",
+              "max": 120,
+              "required": true,
+              "hint": "Каждая строка — с новой строки, *слово* — курсивом."
+            },
+            {
+              "k": "lead",
+              "label": "Текст",
+              "type": "area",
+              "max": 800
+            },
+            {
+              "k": "place",
+              "label": "Строчка внизу",
+              "type": "text",
+              "max": 120
+            },
+            {
+              "k": "tickets",
+              "label": "Программы (билетики)",
+              "type": "list",
+              "min": 1,
+              "max": 8,
+              "itemLabel": "label",
+              "add": "+ Добавить программу",
+              "fields": [
+                {
+                  "k": "id",
+                  "type": "id"
+                },
+                {
+                  "k": "year",
+                  "label": "Год",
+                  "type": "text",
+                  "max": 12,
+                  "required": true
+                },
+                {
+                  "k": "label",
+                  "label": "Название",
+                  "type": "text",
+                  "max": 60,
+                  "required": true
+                },
+                {
+                  "k": "facts",
+                  "label": "Факты",
+                  "type": "list",
+                  "max": 10,
+                  "itemLabel": "k",
+                  "add": "+ Добавить факт",
+                  "fields": [
+                    {
+                      "k": "k",
+                      "label": "Что",
+                      "type": "text",
+                      "max": 60,
+                      "required": true
+                    },
+                    {
+                      "k": "v",
+                      "label": "Подробно",
+                      "type": "area",
+                      "max": 400
+                    }
+                  ]
+                },
+                {
+                  "k": "program",
+                  "label": "В программе (необязательно)",
+                  "type": "lines",
+                  "max": 600,
+                  "hint": "Каждый номер — с новой строки."
+                },
+                {
+                  "k": "frames",
+                  "label": "Кадры",
+                  "type": "list",
+                  "min": 1,
+                  "max": 12,
+                  "itemLabel": "caption",
+                  "add": "+ Добавить кадр",
+                  "grid": true,
+                  "fields": [
+                    {
+                      "k": "img",
+                      "label": "Фото",
+                      "type": "image",
+                      "required": true
+                    },
+                    {
+                      "k": "caption",
+                      "label": "Подпись",
+                      "type": "text",
+                      "max": 120
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stars",
+      "title": "Со звёздами",
+      "special": "stars",
+      "blocks": []
+    },
+    {
+      "id": "partners",
+      "title": "Партнёры",
+      "blocks": [
+        {
+          "key": "partners",
+          "title": "Партнёры",
+          "help": "Порядок здесь — порядок на сайте. Нажмите на имя, чтобы открыть и поправить. Логотип лучше на белом или прозрачном фоне.",
+          "type": "list",
+          "max": 40,
+          "itemLabel": "name",
+          "add": "+ Добавить партнёра",
+          "fields": [
+            {
+              "k": "name",
+              "label": "Название или имя",
+              "type": "text",
+              "max": 100,
+              "required": true
+            },
+            {
+              "k": "role",
+              "label": "Кто это (необязательно)",
+              "type": "area",
+              "max": 300
+            },
+            {
+              "k": "city",
+              "label": "Город (необязательно)",
+              "type": "text",
+              "max": 80
+            },
+            {
+              "k": "logo",
+              "label": "Логотип или фото",
+              "type": "image",
+              "nullable": true
+            },
+            {
+              "k": "kind",
+              "label": "Как показать",
+              "type": "select",
+              "options": [
+                [
+                  "wide",
+                  "Широкий логотип"
+                ],
+                [
+                  "round",
+                  "Круглое фото"
+                ],
+                [
+                  "tile",
+                  "Квадрат со скруглёнными углами"
+                ]
+              ]
+            },
+            {
+              "k": "href",
+              "label": "Ссылка (необязательно)",
+              "type": "url",
+              "max": 300,
+              "placeholder": "https://vk.com/…"
+            },
+            {
+              "k": "site",
+              "label": "Надпись на ссылке",
+              "type": "text",
+              "max": 40,
+              "placeholder": "ВКонтакте"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "title": "Что мы предлагаем",
+      "blocks": [
+        {
+          "key": "services",
+          "title": "Что мы предлагаем",
+          "help": "Нажмите на строку, чтобы открыть и поправить. Фото на сайте появляется, когда наводят на строку (на телефоне — когда нажимают).",
+          "type": "list",
+          "min": 1,
+          "max": 30,
+          "itemLabel": "title",
+          "add": "+ Добавить услугу",
+          "fields": [
+            {
+              "k": "title",
+              "label": "Название",
+              "type": "text",
+              "max": 160,
+              "required": true
+            },
+            {
+              "k": "text",
+              "label": "Пояснение (необязательно)",
+              "type": "area",
+              "max": 400
+            },
+            {
+              "k": "photo",
+              "label": "Фото",
+              "type": "image",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contacts",
+      "title": "Контакты",
+      "blocks": [
+        {
+          "key": "contacts",
+          "title": "Контакты",
+          "help": "Меняются сразу везде: в шапке, в «Событиях», внизу страницы.",
+          "type": "object",
+          "fields": [
+            {
+              "k": "phone",
+              "label": "Телефон",
+              "type": "text",
+              "max": 30,
+              "required": true,
+              "placeholder": "+7 (913) 006-09-36"
+            },
+            {
+              "k": "whatsapp",
+              "label": "WhatsApp — ссылка",
+              "type": "url",
+              "max": 200,
+              "placeholder": "https://wa.me/79130060936"
+            },
+            {
+              "k": "vk",
+              "label": "ВКонтакте — ссылка",
+              "type": "url",
+              "max": 200
+            },
+            {
+              "k": "max",
+              "label": "MAX — как написать",
+              "type": "text",
+              "max": 120
+            },
+            {
+              "k": "email",
+              "label": "Почта",
+              "type": "email",
+              "max": 120
+            },
+            {
+              "k": "city",
+              "label": "Город",
+              "type": "text",
+              "max": 60
+            }
+          ]
+        },
+        {
+          "key": "join",
+          "title": "«Антракт» — как попасть в программу",
+          "type": "object",
+          "fields": [
+            {
+              "k": "to",
+              "label": "Кому (рядом со словом «Антракт»)",
+              "type": "text",
+              "max": 80
+            },
+            {
+              "k": "title",
+              "label": "Заголовок",
+              "type": "lines",
+              "max": 160,
+              "hint": "Каждая строка — с новой строки, *слово* — курсивом."
+            },
+            {
+              "k": "steps",
+              "label": "Шаги",
+              "type": "lines",
+              "max": 800,
+              "hint": "Каждый шаг — с новой строки."
+            },
+            {
+              "k": "terms",
+              "label": "Условия (плашки)",
+              "type": "lines",
+              "max": 400,
+              "hint": "Каждое условие — с новой строки."
+            },
+            {
+              "k": "parents",
+              "label": "Обращение к родителям",
+              "type": "area",
+              "max": 500
+            },
+            {
+              "k": "cta",
+              "label": "Надпись на кнопке",
+              "type": "text",
+              "max": 40
+            }
+          ]
+        },
+        {
+          "key": "finale",
+          "title": "Последний экран",
+          "type": "object",
+          "fields": [
+            {
+              "k": "title",
+              "label": "Заголовок",
+              "type": "lines",
+              "max": 120,
+              "hint": "Каждая строка — с новой строки, *слово* — курсивом."
+            },
+            {
+              "k": "photo",
+              "label": "Фото на фоне",
+              "type": "image",
+              "required": true
+            },
+            {
+              "k": "vkLabel",
+              "label": "Кнопка ВКонтакте",
+              "type": "text",
+              "max": 40
+            },
+            {
+              "k": "waLabel",
+              "label": "Кнопка WhatsApp",
+              "type": "text",
+              "max": 40
+            }
+          ]
+        },
+        {
+          "key": "footer",
+          "title": "Самый низ страницы",
+          "type": "object",
+          "fields": [
+            {
+              "k": "copy",
+              "label": "Строка с ©",
+              "type": "text",
+              "max": 160
+            },
+            {
+              "k": "photos",
+              "label": "Строка про фото",
+              "type": "text",
+              "max": 160
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

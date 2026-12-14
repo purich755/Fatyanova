@@ -334,3 +334,54 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .mini__item, .mini__item img, .mini__add { width: 112px; }
   .mini__item img, .mini__add { height: 86px; }
 }
+
+/* ---------- общие формы по схеме ---------- */
+.block { margin-top: 10px; }
+.block + .block { margin-top: 34px; }
+.section .block:not(.section) { margin-top: 40px; padding-top: 26px; border-top: 2px dashed var(--line); }
+.h2 { margin: 0; font: italic 700 clamp(22px, 3vw, 30px)/1.15 var(--serif); }
+.card--form { display: grid; gap: 16px; }
+.group { display: grid; gap: 14px; margin: 0; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255, 255, 255, 0.55); }
+.group__t { padding: 0 6px; font-weight: 700; font-size: 15px; }
+.list { display: grid; gap: 10px; }
+.list__add { justify-self: start; }
+.item { background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.item__sum { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; }
+.item__sum::-webkit-details-marker { display: none; }
+.item__no { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--paper); font-size: 13px; font-weight: 700; }
+.item__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.item[open] > .item__sum .item__name { white-space: normal; }
+.item__tools { display: inline-flex; gap: 6px; flex: none; }
+.item__body { display: grid; gap: 14px; padding: 4px 14px 16px; border-top: 1px dashed var(--line); padding-top: 14px; }
+.item__body .item { background: var(--card); }
+.list--grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.list--grid .list__add { grid-column: 1 / -1; }
+.item--tile { display: grid; gap: 8px; padding: 10px; }
+.item--tile .photo img, .item--tile .photo__empty { aspect-ratio: 4 / 3; }
+.item--tile .field__label { display: none; }
+.item--tile .item__tools { justify-content: space-between; }
+.vbox { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
+.vbox__img { position: relative; }
+.vbox__img img, .vbox__img .photo__empty { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.vbox__play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(15, 13, 22, 0.7); color: #fff; font-size: 16px; pointer-events: none; }
+.vbox__side { display: grid; gap: 12px; }
+.check { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 193, 77, 0.18); font-size: 14px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--ink); }
+.tabs { scroll-behavior: smooth; }
+@media (max-width: 760px) {
+  .vbox { grid-template-columns: minmax(0, 1fr); }
+  .vbox__img { max-width: 320px; }
+  .list--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs { justify-content: flex-start; }
+  .item__sum { flex-wrap: wrap; }
+}
+/* вкладок много — всегда отдельной строкой под логотипом */
+.tabs { order: 3; width: 100%; }
+.card--form .input--area, .item .input--area { min-height: 0; }
+.item__mini { flex: none; width: 46px; height: 34px; object-fit: contain; border-radius: 3px; background: var(--paper); }
+.item__chev { flex: none; color: var(--muted); transition: transform 0.2s; }
+.item[open] > .item__sum .item__chev { transform: rotate(180deg); }
+.item__sum:hover .item__name { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 761px) {
+  .tab { padding: 8px 12px; font-size: 15px; }
+}

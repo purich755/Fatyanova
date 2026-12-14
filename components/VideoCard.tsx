@@ -1,18 +1,17 @@
 'use client';
 // Ролик по клику: до нажатия стоит кадр (ничего не грузится), после — видео со звуком и обычными кнопками.
 import { useState } from 'react';
-import { asset } from '@/lib/base';
-import type { MediaId } from '@/lib/media';
+import { videoSrc, type Vid } from '@/lib/content';
 import Photo from './Photo';
 
-export default function VideoCard({ video, sizes, className = '' }: { video: { src: string; poster: MediaId; label: string }; sizes: string; className?: string }) {
+export default function VideoCard({ video, sizes, className = '' }: { video: Vid; sizes: string; className?: string }) {
   const [on, setOn] = useState(false);
   return (
     <div className={`vcard ${className}`}>
       <div className="vcard-frame">
         <Photo id={video.poster} sizes={sizes} className="fill" alt="" />
         {on ? (
-          <video className="vcard-video" src={asset(video.src)} controls autoPlay playsInline aria-label={video.label} />
+          <video className="vcard-video" src={videoSrc(video.src)} controls autoPlay playsInline aria-label={video.label} />
         ) : (
           <button type="button" className="vcard-play" onClick={() => setOn(true)} aria-label={`Смотреть: ${video.label}`}>
             <span className="vcard-ico" aria-hidden="true">

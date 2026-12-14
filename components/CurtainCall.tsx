@@ -3,7 +3,7 @@
 // круг прожектора сужается к контактам. Атласная лента завязывается бантом над кнопками.
 import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger, prefersReduced, PIN_QUERY } from '@/lib/gsap';
-import { FINALE, SITE } from '@/lib/data';
+import { rows, useContacts, useContent } from '@/lib/content';
 import { lines } from '@/lib/text';
 import Photo from './Photo';
 
@@ -35,6 +35,8 @@ function Bow() {
 }
 
 export default function CurtainCall() {
+  const FINALE = useContent().c.finale;
+  const SITE = useContacts();
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function CurtainCall() {
         <div className="cc-panel">
           <p className="no cc-no">Контакты</p>
           <h2 className="h2 cc-title" id="cc-title">
-            {lines(FINALE.title)}
+            {lines(rows(FINALE.title))}
           </h2>
           <Bow />
           <a href={SITE.phoneHref} className="cc-phone">

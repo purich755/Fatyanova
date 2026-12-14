@@ -1,9 +1,11 @@
-// «О нас» — текст и ролик из файла Анны «для сайта» (02.12.2026), подпись прописью.
-import { ABOUT } from '@/lib/data';
+'use client';
+// «О нас» — текст и ролик из файла Анны «для сайта» (02.12.2026), подпись прописью. Тексты — из админки.
+import { rows, useContent } from '@/lib/content';
 import Signature from './Signature';
 import VideoCard from './VideoCard';
 
 export default function About() {
+  const ABOUT = useContent().c.about;
   return (
     <section className="about paper" id="about" data-tone="paper" aria-labelledby="about-title">
       <div className="wrap about-grid">
@@ -29,7 +31,7 @@ export default function About() {
             {ABOUT.offerTitle}
           </p>
           <ul className="about-offer">
-            {ABOUT.offer.map((o) => (
+            {rows(ABOUT.offer).map((o) => (
               <li key={o} data-rv>
                 {o}
               </li>

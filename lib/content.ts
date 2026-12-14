@@ -1,5 +1,6 @@
 'use client';
-// Содержимое, которое Анна меняет сама через админку (admin/): афиши, галерея, «Выступления со звёздами».
+// Содержимое, которое Анна меняет сама через админку (admin/): все тексты, фото, видео, афиши, партнёры,
+// услуги и контакты («Я хочу всё менять, сделайте полный доступ», 14.12.2026). Структура и заголовки разделов — в lib/data.ts.
 // Лежит в public/content/site.json. При сборке файл попадает в HTML как есть, а в браузере страница
 // перечитывает его без кэша — правки из админки видны сразу, без пересборки сайта.
 import { useSyncExternalStore } from 'react';
@@ -25,7 +26,30 @@ export type EventItem = {
 export type GalleryItem = { img: Img; tag: 'На сцене' | 'За кулисами' | 'Со звёздами'; caption: string };
 export type StarEvent = { id: string; year: string; caption: string; place?: string; photos: Img[] };
 export type StarItem = { id: string; name: string; title?: string; fact: string; events: StarEvent[] };
-export type SiteContent = { updated: string; events: EventItem[]; gallery: GalleryItem[]; stars: StarItem[] };
+/** Видео: src — /media/video/… (встроенное) или /content/uploads/… (загружено); poster — кадр-обложка. */
+export type Vid = { src: string; mobile?: string; poster: Img; label: string };
+export type KV = { k: string; v: string };
+export type Ticket = { id: string; year: string; label: string; facts: KV[]; program: string; frames: { img: Img; caption: string }[] };
+export type PartnerItem = { name: string; role: string; city: string; href: string; site: string; logo: Upload | null; kind: 'wide' | 'round' | 'tile' };
+export type SiteContent = {
+  updated: string;
+  contacts: { phone: string; whatsapp: string; vk: string; max: string; email: string; city: string };
+  hero: { kicker: string; title: string; lead: string; cta: string; video: Vid };
+  venues: string;
+  about: { intro: string; text: string; offerTitle: string; offer: string; closing: string; video: Vid };
+  events: EventItem[];
+  pobeda: { video: Vid; whyTitle: string; why: KV[]; director: { k: string; name: string; photo: Img; short: string; bio: string }; closing: string };
+  gallery: GalleryItem[];
+  videos: Vid[];
+  concerts: Vid[];
+  case: { title: string; lead: string; place: string; tickets: Ticket[] };
+  stars: StarItem[];
+  partners: PartnerItem[];
+  services: { title: string; text: string; photo: Img }[];
+  join: { title: string; to: string; steps: string; terms: string; parents: string; cta: string };
+  finale: { title: string; vkLabel: string; waLabel: string; photo: Img };
+  footer: { copy: string; photos: string };
+};
 
 const BUILT = built as unknown as SiteContent;
 
@@ -48,7 +72,7 @@ function ensureLoaded() {
   fetch(`${BASE}/content/site.json?t=${Date.now()}`, { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : null))
     .then((c: SiteContent | null) => {
-      if (!c || !Array.isArray(c.events) || !Array.isArray(c.gallery) || !Array.isArray(c.stars)) return;
+      if (!c || !Array.isArray(c.events) || !Array.isArray(c.gallery) || !Array.isArray(c.stars) || !c.hero || !c.contacts) return;
       if (c.updated === snap!.c.updated) return;
       snap = { c, today: snap!.today };
       subs.forEach((f) => f());
@@ -73,7 +97,29 @@ export function useContent(): Snap {
   return useSyncExternalStore(subscribe, getSnap, () => SERVER);
 }
 
+/** Разделы страницы перемонтируются, когда с сервера пришла новая версия: у pin-сцен GSAP
+ *  меняется число кадров, и проще собрать их заново, чем латать. Ключ — отметка версии файла. */
+export function useContentKey() {
+  return useContent().c.updated;
+}
+
 /* ---------- помощники ---------- */
+/** «строка\nстрока» → массив непустых строк (списки в админке — по пункту на строку) */
+export const rows = (s: string | undefined) => (s || '').split('\n').map((x) => x.trim()).filter(Boolean);
+/** телефон → tel:+7… */
+export const telHref = (p: string) => {
+  let d = p.replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+  return `tel:+${d}`;
+};
+/** Контакты из админки + готовая ссылка для звонка */
+export function useContacts() {
+  const c = useContent().c.contacts;
+  return { ...c, phoneHref: telHref(c.phone) };
+}
+/** адрес видео: встроенное /media/… или загруженное /content/uploads/… — оба от корня сайта */
+export const videoSrc = (src: string) => `${BASE}${src.startsWith('/') ? src : '/' + src}`;
+
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 export function dateParts(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);

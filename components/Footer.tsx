@@ -1,13 +1,19 @@
-// Футер — последняя страница программки.
-import { FOOTER, PROGRAM, SITE } from '@/lib/data';
+'use client';
+// Футер — последняя страница программки. Контакты и строки внизу — из админки.
+import { PROGRAM, SITE as BRAND } from '@/lib/data';
+import { useContacts, useContent } from '@/lib/content';
+
+const PRIVACY = 'Политика конфиденциальности';
 
 export default function Footer() {
+  const SITE = useContacts();
+  const FOOTER = useContent().c.footer;
   return (
     <footer className="foot paper" data-tone="paper">
       <div className="wrap foot-grid">
         <div className="foot-mark">
           <span className="foot-af">АФ</span>
-          <p className="mono-sm">{SITE.name}</p>
+          <p className="mono-sm">{BRAND.name}</p>
         </div>
         <ol className="foot-toc mono-sm" aria-label="Разделы">
           {PROGRAM.map((p) => (
@@ -38,7 +44,7 @@ export default function Footer() {
         <span>{FOOTER.copy}</span>
         <span>{FOOTER.photos}</span>
         <a href="#" className="link-u">
-          {FOOTER.privacy}
+          {PRIVACY}
         </a>
         <span aria-hidden="true">стр. 09 · конец программы</span>
       </div>

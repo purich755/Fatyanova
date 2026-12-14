@@ -1,8 +1,10 @@
-// № 09 — «Антракт». Лёгкий бумажный лист: три шага и кнопка связи. Никаких форм.
-import { JOIN } from '@/lib/data';
+'use client';
+// № 09 — «Антракт». Лёгкий бумажный лист: три шага и кнопка связи. Никаких форм. Тексты — из админки.
+import { rows, useContent } from '@/lib/content';
 import { lines } from '@/lib/text';
 
 export default function Intermission() {
+  const JOIN = useContent().c.join;
   return (
     <section className="join paper" id="join" data-tone="paper" aria-labelledby="join-title">
       <div className="wrap join-grid">
@@ -10,19 +12,19 @@ export default function Intermission() {
           Антракт <span className="join-to">· {JOIN.to}</span>
         </p>
         <h2 className="h2 join-title" id="join-title" data-split>
-          {lines(JOIN.title)}
+          {lines(rows(JOIN.title))}
         </h2>
         <ol className="join-steps">
-          {JOIN.steps.map((s, i) => (
-            <li key={s} data-rv>
+          {rows(JOIN.steps).map((s, i) => (
+            <li key={`${s}~${i}`} data-rv>
               <span className="mono join-n">{i + 1})</span>
               <span className="join-s">{s}</span>
             </li>
           ))}
         </ol>
         <ul className="join-terms" aria-label="Условия работы" data-rv>
-          {JOIN.terms.map((t) => (
-            <li key={t} className="mono-sm">
+          {rows(JOIN.terms).map((t, i) => (
+            <li key={`${t}~${i}`} className="mono-sm">
               {t}
             </li>
           ))}

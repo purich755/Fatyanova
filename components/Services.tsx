@@ -3,12 +3,13 @@
 // (gsap.quickTo), на тач-экранах строка раскрывается аккордеоном с фото.
 import { useEffect, useRef, useState } from 'react';
 import { gsap, prefersReduced } from '@/lib/gsap';
-import { SERVICES } from '@/lib/data';
+import { imgKey, useContent } from '@/lib/content';
 import Photo from './Photo';
 
 export default function Services() {
   const ref = useRef<HTMLElement>(null);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const SERVICES = useContent().c.services;
 
   useEffect(() => {
     const el = ref.current!;
@@ -70,7 +71,7 @@ export default function Services() {
           {SERVICES.map((s, i) => {
             const isOpen = openIdx === i;
             return (
-              <li className="svc" key={s.title} data-i={i} data-open={isOpen ? '1' : '0'} data-rv>
+              <li className="svc" key={`${s.title}~${i}`} data-i={i} data-open={isOpen ? '1' : '0'} data-rv>
                 <button type="button" className="svc-row" aria-expanded={isOpen} aria-controls={`svc-p-${i}`} onClick={() => setOpenIdx(isOpen ? null : i)}>
                   <span className="svc-n mono">{String(i + 1).padStart(2, '0')}</span>
                   <span className="svc-t">
@@ -92,8 +93,8 @@ export default function Services() {
         </ol>
       </div>
       <div className="svc-float" aria-hidden="true">
-        {SERVICES.map((s) => (
-          <div className="svc-float-i" key={s.title}>
+        {SERVICES.map((s, i) => (
+          <div className="svc-float-i" key={`${imgKey(s.photo)}~${i}`}>
             <Photo id={s.photo} sizes="300px" className="fill" alt="" />
           </div>
         ))}

@@ -15,7 +15,10 @@
     rev: '',
     media: {}, // встроенные фото сайта: id → {w, h, widths, alt}
     uploadLimit: 8 << 20,
-    tab: 'events',
+    tab: 'hero',
+    schema: null,
+    videoLimit: 8 << 20,
+    closed: new Set(), // свёрнутые вручную пункты коротких списков
     galleryFilter: 'Все',
     newTag: 'На сцене',
     open: new Set(), // раскрытые карточки звёзд
@@ -384,7 +387,20 @@
             ),
             field('Подзаголовок (необязательно)', text(e, 'headline', { max: 240, placeholder: 'Одна короткая строка жирным под названием' })),
             field('Описание', text(e, 'text', { multiline: true, max: 4000 }), 'Пустая строка между абзацами — новый абзац на сайте.'),
-            e.details === 'pobeda' && el('p', { class: 'note' }, 'Под этой афишей на сайте ещё идут ролик, доводы «почему стоит участвовать» и режиссёр‑постановщик. Их меняет разработчик.'),
+            el(
+              'label',
+              { class: 'check' },
+              el('input', {
+                type: 'checkbox',
+                checked: e.details === 'pobeda',
+                onchange: (ev) => {
+                  if (ev.target.checked) e.details = 'pobeda';
+                  else delete e.details;
+                  sync();
+                },
+              }),
+              el('span', {}, 'Показать под афишей блок «Почему стоит участвовать» — ролик, доводы и режиссёр. Сам блок — ниже на этой странице.'),
+            ),
             el(
               'div',
               { class: 'card__foot' },
@@ -707,24 +723,319 @@
     return el('div', { class: 'section' }, el('div', { class: 'section__head' }, el('h1', { class: 'h1' }, 'Пароль')), form);
   }
 
-  /* ---------- вкладки ---------- */
-  const VIEWS = { events: renderEvents, gallery: renderGallery, stars: renderStars, history: renderHistory, password: renderPassword };
+  /* ================= ОБЩИЕ ФОРМЫ ПО СХЕМЕ (admin/schema.json) ================= */
+  /** загрузка с полосой прогресса (видео бывают по 100+ МБ) */
+  function sendForm(action, fd, onProgress) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', `api.php?action=${action}`);
+      x.setRequestHeader('X-CSRF-Token', CSRF);
+      x.upload.onprogress = (e) => e.lengthComputable && onProgress && onProgress(e.loaded / e.total);
+      x.onload = () => {
+        let d;
+        try {
+          d = JSON.parse(x.responseText);
+        } catch {
+          return reject(new Error(x.status === 413 ? 'Файл слишком большой для хостинга.' : 'Сервер ответил непонятно. Обновите страницу и попробуйте ещё раз.'));
+        }
+        if (x.status === 401) {
+          S.saved = JSON.stringify(S.content);
+          location.href = 'login.php';
+        }
+        if (!d.ok) return reject(new Error(d.error || 'Ошибка.'));
+        resolve(d);
+      };
+      x.onerror = () => reject(new Error('Нет связи с сайтом. Проверьте интернет и попробуйте ещё раз.'));
+      x.send(fd);
+    });
+  }
+  const mb = (b) => `${Math.round(b / 1048576)} МБ`;
+
+  /** кадр из ролика для обложки: прямо в браузере, до загрузки */
+  async function grabFrame(file) {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.src = url;
+    const wait = (ev) => new Promise((res, rej) => {
+      const t = setTimeout(() => rej(new Error('timeout')), 15000);
+      v.addEventListener(ev, () => (clearTimeout(t), res()), { once: true });
+      v.addEventListener('error', () => (clearTimeout(t), rej(new Error('error'))), { once: true });
+    });
+    try {
+      await wait('loadeddata');
+      v.currentTime = Math.min(1.5, (v.duration || 3) / 3);
+      await wait('seeked');
+      const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(v.videoWidth * k);
+      cv.height = Math.round(v.videoHeight * k);
+      if (!cv.width) return null;
+      cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.88));
+      return blob ? new File([blob], 'poster.jpg', { type: 'image/jpeg' }) : null;
+    } catch {
+      return null;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  /** видео → {src, poster|null}; null, если не вышло (сообщение уже показано) */
+  async function uploadVideo(file) {
+    if (file.size > S.videoLimit) {
+      toast(`Видео весит ${mb(file.size)}, а хостинг принимает до ${mb(S.videoLimit)}. Укоротите ролик или сохраните его в меньшем качестве.`, 'err', 14000);
+      return null;
+    }
+    const posterFile = await grabFrame(file);
+    try {
+      const fd = new FormData();
+      fd.append('video', file, file.name);
+      const r = await sendForm('video', fd, (p) => toast(`Загружаем видео: ${Math.round(p * 100)}% — не закрывайте страницу`, 'info', 0));
+      let poster = null;
+      if (posterFile) {
+        toast('Делаем обложку…', 'info', 0);
+        const fp = new FormData();
+        fp.append('photo', posterFile, posterFile.name);
+        poster = (await sendForm('upload', fp)).img;
+      }
+      toast(poster ? 'Видео загружено, обложка — кадр из ролика. Не забудьте нажать «Сохранить».' : 'Видео загружено. Обложку не получилось взять из ролика — загрузите её кнопкой «Заменить обложку».', poster ? 'ok' : 'err', 8000);
+      return { src: r.src, poster };
+    } catch (e) {
+      toast(e.message, 'err', 12000);
+      return null;
+    }
+  }
+  function pickVideo() {
+    return new Promise((resolve) => {
+      const inp = el('input', { type: 'file', accept: 'video/mp4,video/quicktime,video/webm,video/*', hidden: true });
+      document.body.append(inp);
+      inp.onchange = () => (resolve(inp.files[0] || null), inp.remove());
+      inp.click();
+    });
+  }
+
+  function videoBox(v, onChange) {
+    const src = thumb(v && v.poster);
+    return el(
+      'div',
+      { class: 'vbox' },
+      el('div', { class: 'vbox__img' }, src ? el('img', { src, alt: '', loading: 'lazy' }) : el('span', { class: 'photo__empty' }, 'Нет обложки'), el('span', { class: 'vbox__play', 'aria-hidden': 'true' }, '▶')),
+      el(
+        'div',
+        { class: 'vbox__side' },
+        field('Подпись к видео', text(v, 'label', { max: 200 })),
+        el(
+          'div',
+          { class: 'photo__btns' },
+          el('a', { class: 'btn btn--sm btn--ghost', href: '..' + (v.src.startsWith('/') ? v.src : '/' + v.src), target: '_blank', rel: 'noopener' }, 'Посмотреть ↗'),
+          el('button', {
+            class: 'btn btn--sm btn--main',
+            type: 'button',
+            onclick: async () => {
+              const f = await pickVideo();
+              if (!f) return;
+              const r = await uploadVideo(f);
+              if (!r) return;
+              v.src = r.src;
+              delete v.mobile;
+              if (r.poster) v.poster = r.poster;
+              onChange();
+            },
+          }, 'Заменить видео'),
+          el('button', {
+            class: 'btn btn--sm btn--ghost',
+            type: 'button',
+            onclick: async () => {
+              const [img] = await upload((await pick(false)).slice(0, 1));
+              if (!img) return;
+              img.alt = '';
+              v.poster = img;
+              onChange();
+            },
+          }, 'Заменить обложку'),
+        ),
+      ),
+    );
+  }
+
+  const changed = () => (sync(), render());
+
+  /** одно поле схемы, привязанное к obj[f.k] */
+  function renderField(f, obj, ctx) {
+    const k = f.k;
+    switch (f.type) {
+      case 'id':
+        if (!obj[k]) obj[k] = rid('item');
+        return null;
+      case 'text':
+      case 'url':
+      case 'email':
+        return field(f.label, text(obj, k, { max: f.max, placeholder: f.placeholder, type: f.type === 'text' ? 'text' : f.type, onchange: ctx.onTitle }), f.hint);
+      case 'area':
+      case 'lines': {
+        const t = text(obj, k, { multiline: true, max: f.max, placeholder: f.placeholder });
+        t.rows = Math.min(10, Math.max(f.type === 'lines' ? 2 : 3, String(obj[k] || '').split('\n').length + 1, Math.ceil(String(obj[k] || '').length / 90)));
+        return field(f.label, t, f.hint);
+      }
+      case 'select': {
+        if (!f.options.some(([v]) => v === obj[k])) obj[k] = f.options[0][0];
+        const s = el('select', { class: 'input', onchange: (e) => ((obj[k] = e.target.value), sync()) }, f.options.map(([v, l]) => el('option', { value: v, selected: v === obj[k] }, l)));
+        return field(f.label, s, f.hint);
+      }
+      case 'image':
+        return el(
+          'div',
+          { class: 'field' },
+          el('span', { class: 'field__label' }, f.label),
+          photoBox(obj[k], {
+            label: 'Загрузить фото',
+            onUpload: async () => {
+              const [img] = await upload((await pick(false)).slice(0, 1));
+              if (!img) return;
+              img.alt = ctx.alt ? ctx.alt() : '';
+              obj[k] = img;
+              changed();
+            },
+            onRemove: f.nullable ? () => ((obj[k] = null), changed()) : null,
+          }),
+          f.hint && el('span', { class: 'field__hint' }, f.hint),
+        );
+      case 'video':
+        if (!obj[k]) return null;
+        return el('div', { class: 'field' }, el('span', { class: 'field__label' }, f.label), videoBox(obj[k], changed), f.hint && el('span', { class: 'field__hint' }, f.hint));
+      case 'object':
+        if (!obj[k] || typeof obj[k] !== 'object') obj[k] = {};
+        return el('fieldset', { class: 'group' }, el('legend', { class: 'group__t' }, f.label), f.fields.map((sub) => renderField(sub, obj[k], {})));
+      case 'list':
+        if (!Array.isArray(obj[k])) obj[k] = [];
+        return el('div', { class: 'field' }, el('span', { class: 'field__label' }, f.label), renderList(f, obj[k], `${ctx.path}.${k}`));
+    }
+    return null;
+  }
+
+  /** список: карточки с номером, «раньше/позже», удалением; длинные списки — свёрнутыми */
+  function renderList(f, arr, path) {
+    const box = el('div', { class: `list${f.grid ? ' list--grid' : ''}` });
+    const summary = (item, i) => {
+      if (f.of === 'video') return item.label || `Видео ${i + 1}`;
+      const v = f.itemLabel && item[f.itemLabel];
+      return (v && String(v).replace(/\*/g, '').split('\n')[0]) || 'Новый пункт';
+    };
+    arr.forEach((item, i) => {
+      const key = `${path}.${i}`;
+      const tools = el(
+        'span',
+        { class: 'item__tools' },
+        mover(i > 0 ? () => (move(arr, i, i - 1), S.open.delete(key), changed()) : null, i < arr.length - 1 ? () => (move(arr, i, i + 1), S.open.delete(key), changed()) : null, '↑', '↓', ` пункт ${i + 1}`),
+        el('button', {
+          class: 'icon-btn icon-btn--danger',
+          type: 'button',
+          title: 'Удалить',
+          'aria-label': `Удалить пункт ${i + 1}`,
+          onclick: async (ev) => {
+            ev.preventDefault();
+            if (f.min && arr.length <= f.min) return toast('Последний пункт удалить нельзя — блок на сайте опустеет.', 'err');
+            if (!(await ask('Удалить?', `«${summary(item, i)}» исчезнет с сайта после сохранения.`, 'Удалить', true))) return;
+            arr.splice(i, 1);
+            changed();
+          },
+        }, '✕'),
+      );
+      const titleEl = el('span', { class: 'item__name' }, summary(item, i));
+      const ctx = { path: key, onTitle: () => (titleEl.textContent = summary(item, i)), alt: () => (item.name ? `Логотип: ${item.name}` : item.caption || '') };
+      const body = f.of === 'video' ? [videoBox(item, changed)] : f.fields.map((sub) => renderField(sub, item, ctx));
+      if (f.grid) {
+        box.append(el('div', { class: 'item item--tile' }, body, tools));
+        return;
+      }
+      const open = S.open.has(key) || (arr.length <= 4 && !S.closed.has(key));
+      const d = el('details', { class: 'item', open });
+      d.addEventListener('toggle', () => (d.open ? (S.open.add(key), S.closed.delete(key)) : (S.open.delete(key), S.closed.add(key))));
+      const imgF = f.fields && f.fields.find((s) => s.type === 'image');
+      const mini = f.of === 'video' ? thumb(item.poster) : imgF ? thumb(item[imgF.k]) : '';
+      d.append(el('summary', { class: 'item__sum' }, el('span', { class: 'item__no' }, String(i + 1)), mini && el('img', { class: 'item__mini', src: mini, alt: '', loading: 'lazy' }), titleEl, el('span', { class: 'item__chev', 'aria-hidden': 'true' }, '▾'), tools), el('div', { class: 'item__body' }, body));
+      box.append(d);
+    });
+    if (!f.max || arr.length < f.max) {
+      box.append(
+        el('button', {
+          class: 'btn btn--sm btn--ghost list__add',
+          type: 'button',
+          onclick: async () => {
+            if (f.of === 'video') {
+              const file = await pickVideo();
+              if (!file) return;
+              const r = await uploadVideo(file);
+              if (!r) return;
+              arr.push({ src: r.src, poster: r.poster, label: file.name.replace(/\.[^.]+$/, '') });
+            } else {
+              const blank = {};
+              for (const sub of f.fields) blank[sub.k] = sub.type === 'list' ? [] : sub.type === 'object' ? {} : sub.type === 'image' ? null : sub.type === 'id' ? rid('item') : sub.type === 'select' ? sub.options[0][0] : '';
+              // список фото (кадры): сразу просим фото
+              const imgF = f.fields.find((s) => s.type === 'image' && s.required);
+              if (f.grid && imgF) {
+                const imgs = await upload(await pick(true));
+                if (!imgs.length) return;
+                for (const img of imgs) arr.push({ ...blank, [imgF.k]: img });
+                changed();
+                return;
+              }
+              arr.push(blank);
+            }
+            S.open.add(`${path}.${arr.length - 1}`);
+            changed();
+          },
+        }, f.add || '+ Добавить'),
+      );
+    }
+    return box;
+  }
+
+  /** блок из схемы: объект, список или «строки» прямо в корне site.json */
+  function renderBlock(b, level = 1) {
+    const c = S.content;
+    const head = el('div', { class: 'section__head' }, el(level === 1 ? 'h1' : 'h2', { class: level === 1 ? 'h1' : 'h2' }, b.title));
+    const parts = [head, b.help && help(b.help)];
+    if (b.type === 'object') {
+      if (!c[b.key] || typeof c[b.key] !== 'object') c[b.key] = {};
+      parts.push(el('div', { class: 'card card--form' }, b.fields.map((f) => renderField(f, c[b.key], { path: b.key }))));
+    } else if (b.type === 'list') {
+      if (!Array.isArray(c[b.key])) c[b.key] = [];
+      parts.push(renderList(b, c[b.key], b.key));
+    } else if (b.type === 'lines') {
+      parts.push(el('div', { class: 'card card--form' }, renderField({ ...b, k: b.key, label: b.title }, c, { path: b.key })));
+    }
+    return el('div', { class: `block${level === 1 ? ' section' : ''}` }, parts);
+  }
+
+  /* ---------- вкладки: из схемы + особые (афиши, галерея, звёзды) + история и пароль ---------- */
+  const SPECIAL = { events: renderEvents, gallery: renderGallery, stars: renderStars };
+  const EXTRA = { history: renderHistory, password: renderPassword };
+  const VIEWS = {};
+  function buildTabs() {
+    for (const t of S.schema.tabs) VIEWS[t.id] = () => el('div', {}, t.special && SPECIAL[t.special](), t.blocks.map((b) => renderBlock(b, t.special ? 2 : 1)));
+    Object.assign(VIEWS, EXTRA);
+    $('#tabs').replaceChildren(...S.schema.tabs.map((t) => el('button', { class: 'tab', type: 'button', 'data-tab': t.id }, t.title)), el('button', { class: 'tab', type: 'button', 'data-tab': 'history' }, 'История'));
+  }
   function render() {
     const y = window.scrollY;
-    const view = VIEWS[S.tab] || renderEvents;
+    const view = VIEWS[S.tab] || VIEWS.events;
     page.replaceChildren(view());
     document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
     window.scrollTo(0, y);
   }
-  document.querySelectorAll('[data-tab]').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (S.tab === b.dataset.tab || !S.content) return;
-      S.tab = b.dataset.tab;
-      history.replaceState(null, '', `#${S.tab}`);
-      render();
-      window.scrollTo(0, 0);
-    }),
-  );
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab]');
+    if (!b || S.tab === b.dataset.tab || !S.content) return;
+    S.tab = b.dataset.tab;
+    history.replaceState(null, '', `#${S.tab}`);
+    render();
+    window.scrollTo(0, 0);
+    b.scrollIntoView({ block: 'nearest', inline: 'center' });
+  });
 
   window.addEventListener('hashchange', () => {
     const h = location.hash.slice(1);
@@ -741,6 +1052,9 @@
       const r = await api('load');
       S.media = r.media || {};
       S.uploadLimit = r.uploadLimit || S.uploadLimit;
+      S.videoLimit = r.videoLimit || S.uploadLimit;
+      S.schema = r.schema;
+      buildTabs();
       apply(r);
       const h = location.hash.slice(1);
       if (VIEWS[h]) S.tab = h;

@@ -1,29 +1,45 @@
 'use client';
-// Шапка: монограмма «АФ» в круге света, навигация, телефон. Вниз — прячется, вверх — появляется.
-// Цвет — по фактуре секции под шапкой (data-tone="paper" | "stage").
+// Шапка: монограмма «АФ», вкладки, телефон. По просьбе Анны (голосовое 14.12.2026) вкладки всегда видны наверху:
+// нажали — страница переезжает к разделу; листаем — подсвечивается вкладка текущего раздела.
+// На узких экранах вкладки — вторая строка шапки, листаются пальцем. Цвет — по фактуре секции под шапкой.
 import { useEffect, useRef, useState } from 'react';
 import { NAV, SITE } from '@/lib/data';
+import { useContacts } from '@/lib/content';
+
+const TABS = [...NAV, { label: 'Контакты', href: '#contacts' }];
 
 export default function Header() {
   const ref = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
+  const C = useContacts();
+  const [current, setCurrent] = useState('');
+  const strip = useRef<HTMLElement>(null);
 
+  // какой раздел сейчас на экране: тот, что пересекает линию на 35% высоты окна
   useEffect(() => {
-    if (!open) return;
-    const close = (e: Event) => {
-      if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
-      if (e instanceof MouseEvent && ref.current?.contains(e.target as Node)) return;
-      setOpen(false);
-      if (e instanceof KeyboardEvent) btn.current?.focus();
-    };
-    window.addEventListener('keydown', close);
-    document.addEventListener('click', close);
-    return () => {
-      window.removeEventListener('keydown', close);
-      document.removeEventListener('click', close);
-    };
-  }, [open]);
+    const ids = TABS.map((t) => t.href.slice(1));
+    const vis = new Map<string, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) vis.set(e.target.id, e.isIntersecting);
+        const on = ids.find((id) => vis.get(id));
+        setCurrent(on ?? '');
+      },
+      { rootMargin: '-35% 0px -64% 0px' },
+    );
+    ids.forEach((id) => {
+      const s = document.getElementById(id);
+      if (s) io.observe(s);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  // активная вкладка всегда в поле зрения полоски
+  useEffect(() => {
+    const s = strip.current;
+    const a = s?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!s || !a || s.scrollWidth <= s.clientWidth) return;
+    s.scrollTo({ left: a.offsetLeft - (s.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+  }, [current]);
 
   useEffect(() => {
     const el = ref.current!;
@@ -34,11 +50,6 @@ export default function Header() {
       ticking = true;
       requestAnimationFrame(() => {
         const y = window.scrollY;
-        const down = y > last + 4;
-        const up = y < last - 4;
-        if (y < 120) el.dataset.hidden = '0';
-        else if (down) el.dataset.hidden = '1';
-        else if (up) el.dataset.hidden = '0';
         el.dataset.scrolled = y > 40 ? '1' : '0';
         last = y;
         ticking = false;
@@ -62,24 +73,21 @@ export default function Header() {
   }, []);
 
   return (
-    <header className="hdr" ref={ref} data-tone="stage" data-hidden="0" data-menu={open ? '1' : '0'}>
+    <header className="hdr" ref={ref} data-tone="stage" data-hidden="0">
       <div className="hdr-in wrap">
         <a href="#top" className="hdr-mark" aria-label={`АФ — ${SITE.name}, в начало`}>
           <span className="hdr-glow" aria-hidden="true" />
           <span className="hdr-af">АФ</span>
         </a>
-        <nav className="hdr-nav" aria-label="Разделы">
-          {NAV.map((n) => (
-            <a key={n.href} href={n.href} className="hdr-link">
+        <nav className="hdr-nav" aria-label="Разделы" ref={strip} data-lenis-prevent>
+          {TABS.map((n) => (
+            <a key={n.href} href={n.href} className="hdr-link" aria-current={current === n.href.slice(1) ? 'true' : undefined}>
               {n.label}
             </a>
           ))}
         </nav>
-        <button type="button" ref={btn} className="hdr-prog" aria-expanded={open} aria-controls="hdr-menu" onClick={() => setOpen(!open)}>
-          {open ? 'Закрыть' : 'Меню'}
-        </button>
-        <a href={SITE.phoneHref} className="hdr-tel">
-          <span className="hdr-tel-full">{SITE.phone}</span>
+        <a href={C.phoneHref} className="hdr-tel">
+          <span className="hdr-tel-full">{C.phone}</span>
           <span className="hdr-tel-ico" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M5 3.5h3.2l1.6 4.2-2 1.3a11 11 0 0 0 7.2 7.2l1.3-2 4.2 1.6V19a1.6 1.6 0 0 1-1.7 1.6C10.4 20.1 3.9 13.6 3.4 5.2A1.6 1.6 0 0 1 5 3.5Z" />
@@ -88,18 +96,6 @@ export default function Header() {
           <span className="sr-only">Позвонить</span>
         </a>
       </div>
-      {open && (
-        <nav className="hdr-menu paper" id="hdr-menu" aria-label="Меню" data-lenis-prevent>
-          {NAV.map((n) => (
-            <a key={n.href} href={n.href} onClick={() => setOpen(false)}>
-              {n.label}
-            </a>
-          ))}
-          <a href="#contacts" onClick={() => setOpen(false)}>
-            Контакты
-          </a>
-        </nav>
-      )}
     </header>
   );
 }

@@ -181,20 +181,17 @@ async function run(vp, label, opts = {}) {
   const cv = await page.evaluate(() => { const v = document.querySelector('.concert video'); return { src: v.currentSrc.split('/').pop(), t: v.currentTime }; });
   ok('концертная запись запускается', cv.src === 'valeriya-metelitsa.mp4' && cv.t > 0.2, cv.src + ' ' + cv.t.toFixed(1));
   ok('предложений десять', (await page.locator('.svc').count()) === 10);
-  if (vp.width >= 1280) {
-    const tabs = (await page.locator('.hdr-nav .hdr-link').allTextContents()).join('|');
-    ok('семь вкладок по порядку', tabs === 'О нас|События|Галерея|Из Сибири с любовью|Выступления со звёздами|Партнёры|Что мы предлагаем', tabs);
-  } else {
-    await go('#top');
-    await page.waitForTimeout(600);
-    await page.locator('.hdr-prog').click();
-    await page.waitForTimeout(300);
-    ok('меню: 7 вкладок и контакты', (await page.locator('.hdr-menu a').count()) === 8);
-    await page.locator('.hdr-menu a', { hasText: 'Партнёры' }).click();
-    await page.waitForTimeout(2200);
-    const pt = await page.evaluate(() => document.querySelector('#partners').getBoundingClientRect().top);
-    ok('меню ведёт к партнёрам и закрывается', Math.abs(pt) < 40 && (await page.locator('.hdr-menu').count()) === 0, `top ${Math.round(pt)}`);
-  }
+  // вкладки всегда наверху (голосовое Анны 14.12.2026): на телефоне — вторая строка шапки, листается
+  const tabs = (await page.locator('.hdr-nav .hdr-link').allTextContents()).join('|');
+  ok('восемь вкладок по порядку', tabs === 'О нас|События|Галерея|Из Сибири с любовью|Выступления со звёздами|Партнёры|Что мы предлагаем|Контакты', tabs);
+  await go('#top');
+  await page.waitForTimeout(600);
+  await page.locator('.hdr-nav .hdr-link', { hasText: 'Партнёры' }).evaluate((a) => a.click());
+  await page.waitForTimeout(2400);
+  const hh = await page.evaluate(() => document.querySelector('.hdr').getBoundingClientRect().bottom);
+  const pt = await page.evaluate(() => document.querySelector('#partners').getBoundingClientRect().top);
+  ok('вкладка ведёт к партнёрам, шапка видна', pt > -60 && pt < hh + 10 && hh > 40, `шапка ${Math.round(hh)}, раздел ${Math.round(pt)}`);
+  ok('вкладка «Партнёры» подсвечена', (await page.locator('.hdr-link[aria-current="true"]').allTextContents()).join() === 'Партнёры');
   await go('#about');
   await page.waitForTimeout(700);
   await page.locator('.about .vcard-play').click();

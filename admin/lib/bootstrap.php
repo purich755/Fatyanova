@@ -91,11 +91,11 @@ function send_security_headers(): void
     header('Referrer-Policy: same-origin');
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex, nofollow');
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 }
 
 /** Сколько байт можно загрузить одним запросом (ограничение хостинга). */
-function upload_limit(): int
+function upload_limit(int $cap = UPLOAD_MAX): int
 {
     $parse = function (string $v): int {
         $v = trim($v);
@@ -103,5 +103,5 @@ function upload_limit(): int
         $n = (int) $v;
         return match (strtolower(substr($v, -1))) { 'g' => $n << 30, 'm' => $n << 20, 'k' => $n << 10, default => $n };
     };
-    return min($parse((string) ini_get('upload_max_filesize')), $parse((string) ini_get('post_max_size')), UPLOAD_MAX);
+    return min($parse((string) ini_get('upload_max_filesize')), $parse((string) ini_get('post_max_size')), $cap);
 }

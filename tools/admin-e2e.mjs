@@ -26,7 +26,10 @@ ok('неверный пароль — сообщение', (await page.textConte
 await page.fill('input[name=password]', PASS);
 await page.click('button[type=submit]');
 await page.waitForSelector('.card');
-ok('вошли, видна афиша', (await page.locator('.card').count()) === 1);
+ok('вкладки из схемы', (await page.locator('#tabs .tab').count()) === 10, String(await page.locator('#tabs .tab').count()));
+await page.click('.tab[data-tab=events]');
+await page.waitForSelector('article.card');
+ok('вошли, видна афиша', (await page.locator('article.card').count()) === 1);
 ok('бейдж «На сайте»', (await page.textContent('.badge')) === 'На сайте');
 
 const choose = async (btn, files) => {
@@ -41,7 +44,7 @@ const waitToast = async (re) => {
 // новая афиша
 const before = await json();
 await page.click('text=+ Добавить афишу');
-const card = page.locator('.card').first();
+const card = page.locator('article.card').first();
 await card.locator('input[type=date]').fill('2027-06-12');
 await card.locator('input[placeholder="Москва"]').fill('Новосибирск');
 await card.locator('input[placeholder^="Музей"]').fill('ДК Железнодорожников');
@@ -66,7 +69,7 @@ await page.click('text=+ Добавить афишу');
 await page.click('#saveBtn');
 console.log('  ', await waitToast(/укажите дату/));
 ok('без даты не сохраняет', (await json()).events.length === 2);
-await page.locator('.card').first().locator('text=Удалить афишу').click();
+await page.locator('article.card').first().locator('text=Удалить афишу').click();
 await page.click('#modalYes');
 ok('после удаления пустой — правок нет', !(await page.isVisible('#savebar')));
 
@@ -97,6 +100,32 @@ await waitToast(/Сохранено/);
 c = await json();
 ok('звёзд 9, у новой 3 фото', c.stars.length === 9 && c.stars[8].events[0].photos.length === 3);
 
+// полный доступ: тексты первого экрана, контакты, партнёр, видео
+await page.click('.tab[data-tab=hero]');
+await page.locator('.field:has(.field__label:text-is("Текст под заголовком")) textarea').fill('Новый текст под заголовком от Анны.');
+await page.click('.tab[data-tab=contacts]');
+await page.locator('.field:has(.field__label:text-is("Телефон")) input').fill('+7 (999) 111-22-33');
+await page.click('.tab[data-tab=partners]');
+await page.click('text=+ Добавить партнёра');
+const np = page.locator('details.item').last();
+await np.locator('.field:has(.field__label:text-is("Название или имя")) input').fill('Тестовый партнёр');
+await choose(np.locator('text=Загрузить фото'), 'raw/partners/kolchin-2026.jpg');
+await waitToast(/загружено/i);
+await page.click('.tab[data-tab=gallery]');
+await choose(page.locator('text=+ Добавить запись'), 'public/media/video/gazmanov-rossiya.mp4');
+console.log('  ', await waitToast(/Видео загружено/));
+await page.click('#saveBtn');
+console.log('  ', await waitToast(/Сохранено|:/));
+c = await json();
+ok('сохранились текст, телефон, партнёр, видео', c.hero.lead.startsWith('Новый текст') && c.contacts.phone.includes('999') && c.partners.length === 8 && c.concerts.length === 6 && c.concerts[5].src.startsWith('/content/uploads/vid-') && typeof c.concerts[5].poster === 'object', JSON.stringify([c.partners.length, c.concerts.length, c.concerts[5]?.src]));
+// ссылка с ошибкой — сервер не пускает
+await page.click('.tab[data-tab=contacts]');
+await page.locator('.field:has(.field__label:text-is("ВКонтакте — ссылка")) input').fill('vk.com/без-протокола');
+await page.click('#saveBtn');
+console.log('  ', await waitToast(/https/));
+await page.locator('.field:has(.field__label:text-is("ВКонтакте — ссылка")) input').fill('https://vk.ru/club231764263');
+ok('после исправления ссылки правок нет', !(await page.isVisible('#savebar')));
+
 // сайт показывает правки
 const site = await ctx.newPage();
 const serr = [];
@@ -112,6 +141,11 @@ ok('галерея 49 кадров', (await site.locator('.frame').count()) === 
 ok('первый кадр — загруженный', ((await site.locator('.frame img').first().getAttribute('src')) || '').includes('content/uploads/'));
 ok('9 звёзд в созвездии', (await site.locator('.star-row').count()) === 9, String(await site.locator('.star-row').count()));
 ok('архив: 10 выступлений', (await site.locator('[id^="past-"]').count()) === 10);
+ok('первый экран: новый текст', (await site.textContent('.hero')).includes('Новый текст под заголовком'));
+ok('телефон в шапке', (await site.textContent('.hdr-tel')).includes('111-22-33'));
+ok('8 партнёров', (await site.locator('.partner').count()) === 8);
+ok('6 концертных записей', (await site.locator('.concert').count()) === 6);
+ok('блока «Путь» нет', (await site.locator('#steps, .steps').count()) === 0);
 ok('сайт без ошибок в консоли', serr.length === 0, serr.join(' | '));
 await site.screenshot({ path: 'raw/admin-site-events.png', fullPage: false });
 await site.locator('#events').scrollIntoViewIfNeeded();
@@ -122,8 +156,9 @@ await site.screenshot({ path: 'raw/admin-site-events2.png' });
 await page.click('.tab[data-tab=history]');
 await page.waitForSelector('.hist__row');
 const rows = await page.locator('.hist__row').count();
-ok('в истории ≥3 копий', rows >= 3, String(rows));
-await page.locator('.hist__row').first().locator('text=Вернуть').click();
+ok('в истории ≥4 копий', rows >= 4, String(rows));
+// вторая сверху — копия до сохранения новой звезды
+await page.locator('.hist__row').nth(1).locator('text=Вернуть').click();
 await page.click('#modalYes');
 await waitToast(/прежняя версия/);
 c = await json();
@@ -141,12 +176,13 @@ console.log('  ', await waitToast(/неверно/));
 const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, storageState: await ctx.storageState() });
 const mp = await m.newPage();
 await mp.goto(`${BASE}/admin/#events`);
-await mp.waitForSelector('.card');
+await mp.waitForSelector('article.card');
 await mp.screenshot({ path: 'raw/admin-m-events.png', fullPage: false });
 await mp.goto(`${BASE}/admin/#gallery`);
 await mp.waitForSelector('.tile');
 await mp.screenshot({ path: 'raw/admin-m-gallery.png' });
 await page.click('.tab[data-tab=events]');
+await page.waitForSelector('article.card');
 await page.screenshot({ path: 'raw/admin-d-events.png' });
 await page.click('.tab[data-tab=gallery]');
 await page.screenshot({ path: 'raw/admin-d-gallery.png' });

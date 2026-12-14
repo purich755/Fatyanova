@@ -151,7 +151,8 @@ const ink = async (src, out, w, invert) => {
     .joinChannel(alpha.data, { raw: { width: alpha.info.width, height: alpha.info.height, channels: 1 } })
     .png().toBuffer().then((b) => sharp(b).resize(w, null, { withoutEnlargement: true }).webp({ quality: 90 }).toFile(out));
 };
-await ink('raw/partners/kolchin.png', `${OUT}/partners/kolchin.webp`, 420, false);
+// логотип, который Пётр Колчин прислал сам (Диск Анны, 14.12.2026)
+await ink('raw/partners/kolchin-2026.jpg', `${OUT}/partners/kolchin.webp`, 520, false);
 await ink('raw/partners/mks.png', `${OUT}/partners/mks.webp`, 420, true);
 await sharp('raw/partners/museum.png').trim({ threshold: 1 }).resize(480).webp({ quality: 90 }).toFile(`${OUT}/partners/museum.webp`);
 await sharp('raw/partners/yana.jpg').resize(240).webp({ quality: 88 }).toFile(`${OUT}/partners/yana.webp`);

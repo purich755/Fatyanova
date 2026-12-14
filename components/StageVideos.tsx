@@ -2,14 +2,14 @@
 // «Видео со сцены»: вертикальные клипы (Диск и стена VK). Без звука и по кругу, играют только в зоне
 // видимости; у каждого своя кнопка звука (звук включается только у одного клипа за раз).
 import { useEffect, useRef, useState } from 'react';
-import { CONCERTS, VIDEOS } from '@/lib/data';
+import { useContent, videoSrc } from '@/lib/content';
 import VideoCard from './VideoCard';
-import { asset } from '@/lib/base';
-import { mediaSrc, pickWidth } from './Photo';
+import { imgThumb } from './Photo';
 
 export default function StageVideos() {
   const ref = useRef<HTMLDivElement>(null);
   const [sound, setSound] = useState<number | null>(null);
+  const { videos: VIDEOS, concerts: CONCERTS } = useContent().c;
   // постеры и метаданные — только когда блок подъехал (иначе они спорят с первым экраном)
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -50,15 +50,15 @@ export default function StageVideos() {
       </div>
       <ul className="vids-row">
         {VIDEOS.map((v, i) => (
-          <li className="vid" key={v.src} data-rv>
+          <li className="vid" key={`${v.src}~${i}`} data-rv>
             <div className="vid-frame">
-              <video src={near ? asset(v.src) : undefined} poster={near ? mediaSrc(v.poster, pickWidth(v.poster, 540)) : undefined} muted loop playsInline preload="metadata" aria-label={v.caption} />
+              <video src={near ? videoSrc(v.src) : undefined} poster={near ? imgThumb(v.poster, 540) : undefined} muted loop playsInline preload="metadata" aria-label={v.label} />
               <button type="button" className="vid-sound mono-sm" aria-pressed={sound === i} onClick={() => setSound(sound === i ? null : i)}>
                 <span aria-hidden="true">{sound === i ? '◉' : '○'}</span> {sound === i ? 'Звук включён' : 'Включить звук'}
               </button>
             </div>
             <p className="cap vid-cap">
-              <span className="vid-n">{String(i + 1).padStart(2, '0')}</span> {v.caption}
+              <span className="vid-n">{String(i + 1).padStart(2, '0')}</span> {v.label}
             </p>
           </li>
         ))}
@@ -70,7 +70,7 @@ export default function StageVideos() {
         </div>
         <ul className="concerts-grid">
           {CONCERTS.map((v, i) => (
-            <li className="concert" key={v.src} data-rv>
+            <li className="concert" key={`${v.src}~${i}`} data-rv>
               <VideoCard video={v} sizes={i === 0 ? '(max-width: 767px) 92vw, 84vw' : '(max-width: 767px) 92vw, 42vw'} />
               <p className="cap vid-cap">
                 <span className="vid-n">{String(i + 1).padStart(2, '0')}</span> {v.label}

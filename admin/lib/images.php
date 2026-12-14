@@ -10,6 +10,7 @@ const UPLOAD_DIR = 'content/uploads';
 const UPLOAD_MAX = 20 * 1024 * 1024;
 const UPLOAD_WIDTHS = [800, 1600];
 const UPLOAD_QUALITY = 82;
+const VIDEO_MAX = 500 * 1024 * 1024;
 
 function upload_error_text(int $code): string
 {
@@ -77,8 +78,15 @@ function process_upload(array $file): array
             $nw = (int) max(1, round($w * $k));
             $nh = (int) max(1, round($h * $k));
             $out = imagecreatetruecolor($nw, $nh);
-            // прозрачные PNG (логотипы) кладём на белый — сайт светлый
-            imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
+            if ($webp && $type !== IMAGETYPE_JPEG) {
+                // логотипы на прозрачном фоне остаются прозрачными
+                imagealphablending($out, false);
+                imagesavealpha($out, true);
+                imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
+            } else {
+                // в JPEG прозрачности нет — кладём на белый
+                imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
+            }
             imagecopyresampled($out, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
             $name = $base . '-' . $nw . ($webp ? '.webp' : '.jpg');
             $path = "$dir/$name";
@@ -100,6 +108,39 @@ function process_upload(array $file): array
 }
 
 /**
+ * Видео кладём как есть: пережать его на обычном хостинге нечем. Проверяем тип по содержимому
+ * (MP4, WebM, MOV), имя даём сами. Обложку браузер снимает с кадра ролика и присылает отдельным фото.
+ */
+function process_video_upload(array $file): array
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) throw new AppError(str_replace('Фото', 'Видео', upload_error_text((int) ($file['error'] ?? 4))));
+    $tmp = $file['tmp_name'] ?? '';
+    if (!is_uploaded_file($tmp)) throw new AppError('Не получилось загрузить видео.');
+    if (filesize($tmp) > VIDEO_MAX) throw new AppError('Видео слишком большое — до 500 МБ.');
+    $mime = '';
+    if (function_exists('finfo_open')) {
+        $fi = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = (string) finfo_file($fi, $tmp);
+        finfo_close($fi);
+    } else {
+        // без fileinfo смотрим на «подпись» файла
+        $head = (string) file_get_contents($tmp, false, null, 0, 16);
+        if (substr($head, 4, 4) === 'ftyp') $mime = str_contains(substr($head, 8, 4), 'qt') ? 'video/quicktime' : 'video/mp4';
+        elseif (str_starts_with($head, "\x1A\x45\xDF\xA3")) $mime = 'video/webm';
+    }
+    $ext = ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov', 'video/x-m4v' => 'mp4'][$mime] ?? '';
+    if ($ext === '') throw new AppError('Этот файл не открывается как видео. Подойдут MP4, MOV или WebM.');
+
+    $dir = SITE_ROOT . '/' . UPLOAD_DIR;
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true)) throw new AppError('Нет папки для файлов ' . UPLOAD_DIR . '/. Сообщите разработчику.', 500);
+    if (!is_writable($dir)) throw new AppError('Нет прав на запись в папку ' . UPLOAD_DIR . '/. Сообщите разработчику.', 500);
+    $name = sprintf('vid-%s-%s.%s', date('YmdHis'), bin2hex(random_bytes(3)), $ext);
+    if (!move_uploaded_file($tmp, "$dir/$name")) throw new AppError('Не получилось сохранить видео.', 500);
+    @chmod("$dir/$name", 0664);
+    return ['src' => '/' . UPLOAD_DIR . '/' . $name];
+}
+
+/**
  * Удаляем загруженные фото, на которые больше никто не ссылается — ни сайт, ни резервные копии
  * (иначе «Вернуть версию» покажет пустые картинки). Свежие файлы (меньше суток) не трогаем:
  * их могли загрузить, но ещё не сохранить.
@@ -112,7 +153,7 @@ function gc_uploads(): int
     foreach (list_backups() as $b) $refs .= (string) @file_get_contents(store_dir() . '/' . $b['file']);
     $n = 0;
     foreach ((array) @scandir($dir) as $f) {
-        if (!is_string($f) || !preg_match('/^ph-\d{14}-[0-9a-f]{6}-\d+\.(webp|jpg)$/', $f)) continue;
+        if (!is_string($f) || !preg_match('/^(ph-\d{14}-[0-9a-f]{6}-\d+\.(webp|jpg)|vid-\d{14}-[0-9a-f]{6}\.(mp4|webm|mov))$/', $f)) continue;
         if (str_contains($refs, UPLOAD_DIR . '/' . $f)) continue;
         if (time() - (int) @filemtime("$dir/$f") < 86400) continue;
         if (@unlink("$dir/$f")) $n++;

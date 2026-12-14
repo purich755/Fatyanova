@@ -5,6 +5,9 @@ import { useEffect } from 'react';
 import { gsap, ScrollTrigger, SplitText, prefersReduced } from '@/lib/gsap';
 import { startSmoothScroll, stopSmoothScroll, scrollToTarget } from '@/lib/smooth-scroll';
 
+// шапка с вкладками всегда видна — раздел встаёт сразу под ней (у разделов свой верхний отступ, часть его можно спрятать)
+const hdrOffset = () => -Math.max(0, (document.querySelector<HTMLElement>('.hdr')?.offsetHeight ?? 0) - 40);
+
 export default function Motion() {
   useEffect(() => {
     const reduced = prefersReduced();
@@ -19,7 +22,7 @@ export default function Motion() {
       const target = document.querySelector<HTMLElement>(id);
       if (!target) return;
       e.preventDefault();
-      scrollToTarget(target, id === '#top' ? 0 : -8);
+      scrollToTarget(target, id === '#top' ? 0 : hdrOffset());
       history.replaceState(null, '', id);
       target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
@@ -98,7 +101,7 @@ export default function Motion() {
     // якорь в адресе при загрузке
     if (location.hash.length > 1) {
       const t = document.querySelector<HTMLElement>(location.hash);
-      if (t) setTimeout(() => scrollToTarget(t, -8), 400);
+      if (t) setTimeout(() => scrollToTarget(t, hdrOffset()), 400);
     }
 
     return () => {

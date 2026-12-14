@@ -40,7 +40,7 @@ function img_field($v, string $where, bool $nullable = false)
     }
     if (!is_array($v)) throw new AppError("$where: неверное фото.");
     $file = function ($s) use ($where): string {
-        if (!is_string($s) || !preg_match('#^' . preg_quote(UPLOAD_DIR, '#') . '/[a-z0-9-]+\.(webp|jpg)$#', $s) || !is_file(SITE_ROOT . '/' . $s)) {
+        if (!is_string($s) || !preg_match('#^(' . preg_quote(UPLOAD_DIR, '#') . '|media/partners)/[a-z0-9-]+\.(webp|jpg|png)$#', $s) || !is_file(SITE_ROOT . '/' . $s)) {
             throw new AppError("$where: файл фото не найден. Загрузите его заново.");
         }
         return $s;
@@ -71,10 +71,6 @@ function validate_content($in, array $current): array
 {
     if (!is_array($in)) throw new AppError('Данные не получены. Обновите страницу.');
 
-    // особые блоки под афишей (доводы, режиссёр, ролик) нельзя «придумать» — только сохранить у того события, где они были
-    $details = [];
-    foreach ($current['events'] ?? [] as $e) if (!empty($e['details']) && isset($e['id'])) $details[$e['id']] = $e['details'];
-
     $events = [];
     $seen = [];
     foreach (list_field($in['events'] ?? [], 'events', 'Афиши') as $i => $e) {
@@ -100,7 +96,7 @@ function validate_content($in, array $current): array
             'poster' => img_field($e['poster'] ?? null, "$w, афиша", true),
         ];
         if ($ev['headline'] === '') unset($ev['headline']);
-        if (isset($details[$id])) $ev['details'] = $details[$id];
+        if (($e['details'] ?? '') === 'pobeda') $ev['details'] = 'pobeda';
         $events[] = $ev;
     }
     usort($events, fn($a, $b) => strcmp($a['date'], $b['date']));
@@ -159,5 +155,98 @@ function validate_content($in, array $current): array
     }
     if (!$stars) throw new AppError('Нужна хотя бы одна звезда — иначе блок «Со звёздами» опустеет.');
 
-    return ['events' => $events, 'gallery' => $gallery, 'stars' => $stars];
+    $out = ['events' => $events, 'gallery' => $gallery, 'stars' => $stars];
+    // всё остальное — по схеме admin/schema.json (те же поля, что видит Анна)
+    foreach (schema()['tabs'] as $tab) {
+        foreach ($tab['blocks'] as $b) $out[$b['key']] = by_schema($b, $in[$b['key']] ?? null, $b['title']);
+    }
+    return $out;
+}
+
+/* ---------------- проверка по схеме ---------------- */
+
+function schema(): array
+{
+    static $s = null;
+    if ($s === null) {
+        $s = json_decode((string) @file_get_contents(ADMIN_DIR . '/schema.json'), true);
+        if (!is_array($s) || !isset($s['tabs'])) throw new AppError('Не найден файл admin/schema.json. Сообщите разработчику.', 500);
+    }
+    return $s;
+}
+
+/** Видео: встроенное /media/video/*.mp4 или загруженное /content/uploads/vid-*.mp4|webm|mov + обложка + подпись. */
+function video_field($v, string $where): array
+{
+    if (!is_array($v)) throw new AppError("$where: нет видео.");
+    $src = function ($s, bool $builtinOnly = false) use ($where): string {
+        $ok = is_string($s) && (preg_match('#^/media/video/[a-z0-9-]+\.mp4$#', $s) || (!$builtinOnly && preg_match('#^/' . preg_quote(UPLOAD_DIR, '#') . '/vid-\d{14}-[0-9a-f]{6}\.(mp4|webm|mov)$#', $s)));
+        if (!$ok || !is_file(SITE_ROOT . $s)) throw new AppError("$where: файл видео не найден. Загрузите его заново.");
+        return $s;
+    };
+    $out = [
+        'src' => $src($v['src'] ?? null),
+        'poster' => img_field($v['poster'] ?? null, "$where, обложка"),
+        'label' => str_field($v['label'] ?? '', 200, "$where, подпись", true),
+    ];
+    // облегчённая версия для телефонов есть только у встроенного видео первого экрана
+    if (!empty($v['mobile']) && str_starts_with($out['src'], '/media/')) $out['mobile'] = $src($v['mobile'], true);
+    return $out;
+}
+
+function by_schema(array $f, $v, string $where)
+{
+    $label = $f['label'] ?? '';
+    $w = $label !== '' ? "$where, $label" : $where;
+    $max = (int) ($f['max'] ?? 300);
+    $req = !empty($f['required']);
+    switch ($f['type']) {
+        case 'text':
+            return str_field($v, $max, $w, $req);
+        case 'area':
+        case 'lines':
+            return str_field($v, $max, $w, $req, true);
+        case 'url':
+            $s = str_field($v, $max, $w, $req);
+            if ($s !== '' && !preg_match('#^https?://[^\s<>"]+$#i', $s)) throw new AppError("$w: ссылка должна начинаться с https://");
+            return $s;
+        case 'email':
+            $s = str_field($v, $max, $w, $req);
+            if ($s !== '' && !filter_var($s, FILTER_VALIDATE_EMAIL)) throw new AppError("$w: проверьте адрес почты.");
+            return $s;
+        case 'select':
+            $keys = array_map(fn($o) => $o[0], $f['options']);
+            return in_array($v, $keys, true) ? $v : $keys[0];
+        case 'image':
+            return img_field($v, $w, !$req);
+        case 'video':
+            return video_field($v, $w);
+        case 'id':
+            return slug_id($v, 'item');
+        case 'object':
+            if (!is_array($v)) $v = [];
+            $o = [];
+            foreach ($f['fields'] as $sub) $o[$sub['k']] = by_schema($sub, $v[$sub['k']] ?? null, $w);
+            return $o;
+        case 'list':
+            if ($v === null) $v = [];
+            if (!is_array($v) || !array_is_list($v)) throw new AppError("$w: список повреждён. Обновите страницу.");
+            $n = count($v);
+            if (isset($f['max']) && $n > (int) $f['max']) throw new AppError("$w: не больше {$f['max']}.");
+            if (isset($f['min']) && $n < (int) $f['min']) throw new AppError("$w: нужен хотя бы " . (int) $f['min'] . ' пункт.');
+            $o = [];
+            foreach ($v as $i => $item) {
+                $wi = "$w, № " . ($i + 1);
+                if (($f['of'] ?? '') === 'video') {
+                    $o[] = video_field($item, $wi);
+                    continue;
+                }
+                if (!is_array($item)) throw new AppError("$wi повреждён.");
+                $row = [];
+                foreach ($f['fields'] as $sub) $row[$sub['k']] = by_schema($sub, $item[$sub['k']] ?? null, $wi);
+                $o[] = $row;
+            }
+            return $o;
+    }
+    throw new AppError("$w: неизвестный тип поля.", 500);
 }

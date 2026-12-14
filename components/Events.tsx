@@ -3,8 +3,8 @@
 // public/content/site.json → events. Прошедшие уходят с сайта сами на следующий день.
 // У события 2 мая 2027 (details: 'pobeda') ниже — доводы, режиссёр-постановщик и ролик из файла Анны.
 import { Fragment, useState } from 'react';
-import { NEXT, SITE } from '@/lib/data';
-import { dateParts, dateText, plain, upcoming, useContent, type EventItem, type Img } from '@/lib/content';
+import { NEXT } from '@/lib/data';
+import { dateParts, dateText, plain, upcoming, useContacts, useContent, type EventItem, type Img } from '@/lib/content';
 import { lines } from '@/lib/text';
 import Lightbox from './Lightbox';
 import Photo from './Photo';
@@ -13,6 +13,7 @@ import VideoCard from './VideoCard';
 export default function Events() {
   const content = useContent();
   const list = upcoming(content);
+  const SITE = useContacts();
   const [lb, setLb] = useState<{ img: Img; caption: string; origin: HTMLElement } | null>(null);
 
   return (
@@ -53,6 +54,7 @@ export default function Events() {
 }
 
 function EventCard({ e, onPoster }: { e: EventItem; onPoster: (origin: HTMLElement) => void }) {
+  const SITE = useContacts();
   const d = dateParts(e.date);
   const paras = e.text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   return (
@@ -101,30 +103,32 @@ function EventCard({ e, onPoster }: { e: EventItem; onPoster: (origin: HTMLEleme
 
 /** Доводы, режиссёр-постановщик и ролик — только у концерта 2 мая 2027 (файл Анны и чат 03.12.2026). */
 function Pobeda() {
+  const P = useContent().c.pobeda;
   return (
     <div className="why">
-      <VideoCard video={NEXT.video} sizes="(max-width: 899px) 80vw, 28vw" className="why-video" />
+      <VideoCard video={P.video} sizes="(max-width: 899px) 80vw, 28vw" className="why-video" />
       <div className="why-text">
         <h3 className="why-title" data-rv>
-          {NEXT.whyTitle}
+          {P.whyTitle}
         </h3>
         <dl className="why-list">
-          {NEXT.why.map((w) => (
-            <Fragment key={w.k}>
-              {w.k === 'Профессиональная поддержка' && (
+          {P.why.map((w, i) => (
+            <Fragment key={`${w.k}~${i}`}>
+              {/* режиссёр — перед последним доводом (по просьбе Анны 03.12: перед «Профессиональной поддержкой») */}
+              {i === P.why.length - 1 && P.director.name && (
                 <div className="why-row why-dir" data-rv>
-                  <dt>{NEXT.director.k}</dt>
+                  <dt>{P.director.k}</dt>
                   <dd>
                     <figure className="dir">
                       <span className="dir-ph">
-                        <Photo id={NEXT.director.photo} sizes="(max-width: 899px) 30vw, 150px" className="fill" />
+                        <Photo id={P.director.photo} sizes="(max-width: 899px) 30vw, 150px" className="fill" />
                       </span>
                       <figcaption>
-                        <span className="dir-name">{NEXT.director.name}</span>
-                        <span className="dir-short">{NEXT.director.short}</span>
+                        <span className="dir-name">{P.director.name}</span>
+                        <span className="dir-short">{P.director.short}</span>
                       </figcaption>
                     </figure>
-                    <p className="dir-bio">{NEXT.director.bio}</p>
+                    <p className="dir-bio">{P.director.bio}</p>
                   </dd>
                 </div>
               )}
@@ -136,7 +140,7 @@ function Pobeda() {
           ))}
         </dl>
         <p className="why-close" data-rv>
-          {NEXT.closing}
+          {P.closing}
         </p>
       </div>
     </div>

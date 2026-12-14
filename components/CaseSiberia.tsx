@@ -3,8 +3,7 @@
 // справа кадры сменяют друг друга по скроллу (pin). Апрельский билет на секунду зажигает звёзды.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { gsap } from '@/lib/gsap';
-import { CASE } from '@/lib/data';
-import { dateText, titleTail, upcoming, useContent } from '@/lib/content';
+import { dateText, imgKey, rows, titleTail, upcoming, useContent } from '@/lib/content';
 import { lines } from '@/lib/text';
 import Photo from './Photo';
 import StarsCanvas from './StarsCanvas';
@@ -14,7 +13,9 @@ const CASE_PIN = '(min-width: 900px) and (min-height: 700px) and (prefers-reduce
 export default function CaseSiberia() {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
-  const next = upcoming(useContent())[0];
+  const content = useContent();
+  const next = upcoming(content)[0];
+  const CASE = content.c.case;
   const [burst, setBurst] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   // у каждой программы свои кадры; пин-сцена читает подписи текущей программы
@@ -95,7 +96,7 @@ export default function CaseSiberia() {
               № 04
             </p>
             <h2 className="h2 case-title" id="case-title" data-split>
-              {lines(CASE.title)}
+              {lines(rows(CASE.title))}
             </h2>
             <p className="case-lead" data-rv>
               {CASE.lead}
@@ -135,16 +136,16 @@ export default function CaseSiberia() {
 
             <div className="case-panel" id="case-panel" role="tabpanel" aria-labelledby={`tk-${t.id}`}>
               <dl className="facts">
-                {t.facts.map((f) => (
-                  <div className="fact" key={f.k}>
+                {t.facts.map((f, i) => (
+                  <div className="fact" key={`${f.k}~${i}`}>
                     <dt className="mono-sm">{f.k}</dt>
                     <dd>{f.v}</dd>
                   </div>
                 ))}
               </dl>
-              {t.program && (
+              {rows(t.program).length > 0 && (
                 <p className="case-prog">
-                  <span className="mono-sm">В программе</span> {t.program.join(' · ')}
+                  <span className="mono-sm">В программе</span> {rows(t.program).join(' · ')}
                 </p>
               )}
             </div>
@@ -155,7 +156,7 @@ export default function CaseSiberia() {
             <div className="case-frames">
               {t.frames.map((f, i) => (
                 <figure className="cf" key={i}>
-                  <Photo key={f.id} id={f.id} sizes="(max-width: 899px) 86vw, 52vw" className="fill" pos={f.id === 'wide-stage-april12' ? '50% 72%' : '50% 45%'} />
+                  <Photo key={imgKey(f.img)} id={f.img} sizes="(max-width: 899px) 86vw, 52vw" className="fill" pos={f.img === 'wide-stage-april12' ? '50% 72%' : '50% 45%'} />
                   <figcaption className="sr-only">{f.caption}</figcaption>
                   <span className="cf-n mono-sm" aria-hidden="true">
                     {String(i + 1).padStart(2, '0')}

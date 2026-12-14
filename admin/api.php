@@ -6,6 +6,7 @@
  *   GET  ?action=load       — содержимое сайта, его версия, список встроенных фото
  *   POST ?action=save       — {content, rev}
  *   POST ?action=upload     — multipart: photo
+ *   POST ?action=video      — multipart: video
  *   GET  ?action=backups    — резервные копии
  *   POST ?action=restore    — {file, rev}
  *   POST ?action=password   — {current, next}
@@ -42,8 +43,8 @@ function check_rev($rev): void
 
 try {
     // большой файл, превысивший post_max_size, приходит пустым — скажем об этом прямо
-    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > upload_limit()) {
-        throw new AppError('Фото слишком большое для хостинга. Попробуйте другое или уменьшите его.', 413);
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > upload_limit(VIDEO_MAX)) {
+        throw new AppError('Файл слишком большой для хостинга.', 413);
     }
     if (!is_logged_in()) throw new AppError('Время входа истекло — войдите заново.', 401);
     $action = (string) ($_GET['action'] ?? '');
@@ -55,7 +56,7 @@ try {
     switch ("$method $action") {
         case 'GET load':
             $p = content_path();
-            out(['ok' => true, 'content' => read_json($p), 'rev' => file_rev($p), 'media' => builtin_media(), 'uploadLimit' => upload_limit()]);
+            out(['ok' => true, 'content' => read_json($p), 'rev' => file_rev($p), 'media' => builtin_media(), 'schema' => schema(), 'uploadLimit' => upload_limit(), 'videoLimit' => upload_limit(VIDEO_MAX)]);
 
         case 'POST save':
             $in = body_json();
@@ -71,6 +72,12 @@ try {
             $f = $_FILES['photo'] ?? null;
             if (!is_array($f) || is_array($f['name'] ?? null)) throw new AppError('Выберите фото.');
             out(['ok' => true, 'img' => with_lock(fn() => process_upload($f))]);
+
+        case 'POST video':
+            $f = $_FILES['video'] ?? null;
+            if (!is_array($f) || is_array($f['name'] ?? null)) throw new AppError('Выберите видео.');
+            @set_time_limit(300);
+            out(['ok' => true] + with_lock(fn() => process_video_upload($f)));
 
         case 'GET backups':
             $list = array_map(fn($b) => $b + backup_summary($b['file']), list_backups());

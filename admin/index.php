@@ -24,12 +24,8 @@ $v = (string) @filemtime(__DIR__ . '/assets/admin.js') . (string) @filemtime(__D
 <body>
 <header class="top">
   <a class="top__logo" href="./" aria-label="Админка — в начало"><span class="top__dot" aria-hidden="true"></span>Админка</a>
-  <nav class="tabs" id="tabs" aria-label="Разделы">
-    <button class="tab" type="button" data-tab="events">Афиши</button>
-    <button class="tab" type="button" data-tab="gallery">Галерея</button>
-    <button class="tab" type="button" data-tab="stars">Со звёздами</button>
-    <button class="tab" type="button" data-tab="history">История</button>
-  </nav>
+  <!-- вкладки строит admin.js по admin/schema.json -->
+  <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
   <div class="top__right">
     <a class="btn btn--ghost btn--sm" href="../" target="_blank" rel="noopener">Открыть сайт ↗</a>
     <button class="btn btn--ghost btn--sm" type="button" data-tab="password">Пароль</button>

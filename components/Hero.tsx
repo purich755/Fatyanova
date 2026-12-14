@@ -4,9 +4,8 @@
 // Первый кадр ролика стоит картинкой (это LCP), само видео подключается после load.
 import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger, SplitText, prefersReduced, PIN_QUERY } from '@/lib/gsap';
-import { HERO } from '@/lib/data';
-import { dateText, upcoming, useContent, venueShort } from '@/lib/content';
-import { asset } from '@/lib/base';
+import { HERO_WATCH } from '@/lib/data';
+import { dateText, rows, upcoming, useContent, venueShort, videoSrc } from '@/lib/content';
 import { rich } from '@/lib/text';
 import Photo from './Photo';
 import Spotlight from './Spotlight';
@@ -16,7 +15,10 @@ export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   // ближайшее событие — из админки
-  const next = upcoming(useContent())[0];
+  const content = useContent();
+  const next = upcoming(content)[0];
+  const H = content.c.hero;
+  const kicker = rows(H.kicker);
   const nextWhere = next ? venueShort(next.venue) || next.city : '';
 
   // видео — после load: на телефонах облегчённая версия, при reduced-motion и Save-Data остаётся кадр
@@ -27,7 +29,7 @@ export default function Hero() {
     let t = 0;
     const start = () => {
       t = window.setTimeout(() => {
-        v.src = asset(window.matchMedia('(max-width: 767px)').matches ? HERO.video.mobile : HERO.video.desktop);
+        v.src = videoSrc(window.matchMedia('(max-width: 767px)').matches ? H.video.mobile || H.video.src : H.video.src);
         v.addEventListener('playing', () => v.classList.add('is-on'), { once: true });
         v.play().catch(() => {});
       }, 400);
@@ -92,8 +94,8 @@ export default function Hero() {
     <section className="hero stage" id="top" ref={ref} data-tone="stage" aria-labelledby="hero-title">
       <div className="hero-in">
         <div className="hero-stage">
-          <Photo id={HERO.poster} sizes="100vw" priority className="fill hero-poster" pos="50% 50%" posMobile="58% 50%" />
-          <video ref={video} className="hero-video" muted loop playsInline preload="none" aria-label={HERO.videoLabel} />
+          <Photo id={H.video.poster} sizes="100vw" priority className="fill hero-poster" pos="50% 50%" posMobile="58% 50%" />
+          <video ref={video} className="hero-video" muted loop playsInline preload="none" aria-label={H.video.label} />
         </div>
         <Spotlight />
         <div className="hero-shade" aria-hidden="true" />
@@ -108,26 +110,26 @@ export default function Hero() {
           </a>
           {/* строки заданы явно: подмена шрифта не меняет переносы и не сдвигает прижатый к низу блок (CLS) */}
           <p className="mono hero-kicker" data-hero-fade>
-            <span>{HERO.kicker[0]}</span>
+            <span>{kicker[0]}</span>
             <span className="hero-kicker-sep" aria-hidden="true"> · </span>
-            <span>{HERO.kicker[1]}</span>
+            <span>{kicker[1]}</span>
           </p>
           <h1 className="display hero-title" id="hero-title">
-            {HERO.title.map((t, i) => (
+            {rows(H.title).map((t, i) => (
               <span className="ln" key={i}>
                 {rich(t)}{' '}
               </span>
             ))}
           </h1>
           <p className="lead hero-lead" data-hero-fade>
-            {HERO.lead}
+            {H.lead}
           </p>
           <div className="hero-actions" data-hero-fade>
             <a href="#contacts" className="btn" data-magnet>
-              {HERO.cta} <span className="arr">→</span>
+              {H.cta} <span className="arr">→</span>
             </a>
             <a href="#stars" className="link-u hero-watch">
-              {HERO.watch} <span aria-hidden="true">↓</span>
+              {HERO_WATCH} <span aria-hidden="true">↓</span>
             </a>
           </div>
         </div>

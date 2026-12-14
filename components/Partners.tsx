@@ -1,8 +1,10 @@
-// «Партнёры» — как благодарности на последней странице программки.
-import { PARTNERS } from '@/lib/data';
-import { asset } from '@/lib/base';
+'use client';
+// «Партнёры» — как благодарности на последней странице программки. Список — из админки.
+import { useContent } from '@/lib/content';
+import { uploadSet, uploadSrc } from './Photo';
 
 export default function Partners() {
+  const PARTNERS = useContent().c.partners;
   return (
     <section className="partners paper" id="partners" data-tone="paper" aria-labelledby="partners-title">
       <div className="wrap partners-grid">
@@ -15,15 +17,15 @@ export default function Partners() {
           </h2>
         </header>
         <ul className="partners-list">
-          {PARTNERS.map((p) => (
-            <li className="partner" key={p.name} data-rv>
+          {PARTNERS.map((p, i) => (
+            <li className="partner" key={`${p.name}~${i}`} data-rv>
               <span className="partner-logo">
                 {p.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={asset(p.logo.src)} width={p.logo.w} height={p.logo.h} alt={p.logo.kind === 'round' && !p.href ? `Фото: ${p.name}` : `Логотип: ${p.name}`} loading="lazy" className={`is-${p.logo.kind}`} />
+                  <img src={uploadSrc(p.logo.src)} srcSet={uploadSet(p.logo)} sizes={p.kind === 'wide' ? '200px' : '96px'} width={p.logo.w} height={p.logo.h} alt={p.kind === 'round' && !p.href ? `Фото: ${p.name}` : `Логотип: ${p.name}`} loading="lazy" className={`is-${p.kind}`} />
                 ) : (
                   <span className="partner-mark" aria-hidden="true">
-                    {p.mark}
+                    {p.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('')}
                   </span>
                 )}
               </span>
@@ -32,8 +34,8 @@ export default function Partners() {
                 {(p.role || p.city) && <span className="partner-role">{[p.role, p.city].filter(Boolean).join(', ')}</span>}
               </span>
               {p.href && (
-                <a href={p.href} className="link-u partner-link" target="_blank" rel="noopener noreferrer" aria-label={`${p.site}: ${p.name}`}>
-                  {p.site} <span aria-hidden="true">↗</span>
+                <a href={p.href} className="link-u partner-link" target="_blank" rel="noopener noreferrer" aria-label={`${p.site || 'Сайт'}: ${p.name}`}>
+                  {p.site || 'Сайт'} <span aria-hidden="true">↗</span>
                 </a>
               )}
             </li>
