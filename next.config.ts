@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
     // SITE_URL=https://домен.ru — для сборки под свой хостинг (tools/pack.mjs)
     NEXT_PUBLIC_SITE_URL: process.env.SITE_URL || (pages ? 'https://purich755.github.io/Fatyanova' : 'https://fatyanova.vercel.app'),
     NEXT_PUBLIC_BUILD_DAY: buildDay,
+    // боевая сборка на свой домен — открыта для поисковиков; демо на GitHub Pages — нет
+    NEXT_PUBLIC_INDEX: process.env.SITE_URL ? '1' : '',
   },
 };
 

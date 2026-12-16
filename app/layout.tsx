@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { SITE } from '@/lib/data';
+import built from '@/public/content/site.json';
+import type { SiteContent } from '@/lib/content';
 import { BASE } from '@/lib/base';
 import './globals.css';
 import './sections.css';
@@ -34,6 +36,22 @@ const plex = localFont({
 const marck = localFont({ src: './fonts/marck.woff2', weight: '400', variable: '--f-marck', display: 'swap', preload: false });
 
 const url = process.env.NEXT_PUBLIC_SITE_URL || 'https://fatyanova.vercel.app';
+const indexable = process.env.NEXT_PUBLIC_INDEX === '1';
+const C = (built as unknown as SiteContent).contacts;
+// карточка организации для поисковиков (Яндекс, Google): имя, город, телефон, почта, ВКонтакте
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.name,
+  url: `${url}/`,
+  logo: `${url}/apple-touch-icon.png`,
+  image: `${url}/media/og.jpg`,
+  description: SITE.description,
+  telephone: C.phone,
+  email: C.email,
+  address: { '@type': 'PostalAddress', addressLocality: C.city, addressCountry: 'RU' },
+  sameAs: [C.vk].filter(Boolean),
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),
@@ -45,11 +63,13 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'ru_RU',
     siteName: SITE.name,
+    url: `${url}/`,
     images: [{ url: `${BASE}/media/og.jpg`, width: 1200, height: 630, alt: 'Все коллективы центра у экрана «День космонавтики» в Музее Победы' }],
   },
-  // демо для показа клиенту — в поиск не нужно
-  robots: { index: false, follow: false },
-  icons: { icon: `${BASE}/icon.svg` },
+  // демо на GitHub Pages — не в поиск; сборка на домен Анны (SITE_URL) — в поиск
+  robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
+  alternates: indexable ? { canonical: '/' } : undefined,
+  icons: { icon: [{ url: `${BASE}/icon.svg`, type: 'image/svg+xml' }, { url: `${BASE}/favicon-32.png`, sizes: '32x32', type: 'image/png' }], apple: `${BASE}/apple-touch-icon.png` },
 };
 
 export const viewport: Viewport = { themeColor: '#0F0D16', width: 'device-width', initialScale: 1 };
@@ -62,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ru" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bellScript }} />
+        {indexable && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />}
       </head>
       <body className={`${playfair.variable} ${manrope.variable} ${plex.variable} ${marck.variable}`}>{children}</body>
     </html>

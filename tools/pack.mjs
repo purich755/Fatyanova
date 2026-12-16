@@ -67,6 +67,21 @@ ErrorDocument 404 /404.html
 `,
 );
 
+// поисковики: robots.txt, sitemap.xml и ключ IndexNow (Яндекс, Bing) — только для сборки на свой домен
+const site = (process.env.SITE_URL || '').replace(/\/+$/, '');
+if (site) {
+  fs.writeFileSync(path.join(dst, 'robots.txt'), `User-agent: *\nDisallow: /admin/\n\nSitemap: ${site}/sitemap.xml\n`);
+  const day = new Date().toISOString().slice(0, 10);
+  fs.writeFileSync(
+    path.join(dst, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site}/</loc><lastmod>${day}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n`,
+  );
+  const key = fs.readFileSync(path.join(root, 'tools', 'indexnow-key.txt'), 'utf8').trim();
+  fs.writeFileSync(path.join(dst, `${key}.txt`), key);
+} else {
+  fs.writeFileSync(path.join(dst, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+}
+
 // архивы: полный (первая установка) и обновление (без content/site.json и uploads)
 const zip = (name, exclude) => {
   const out = path.join(root, 'deploy', name);
