@@ -78,6 +78,8 @@ if (site) {
   );
   const key = fs.readFileSync(path.join(root, 'tools', 'indexnow-key.txt'), 'utf8').trim();
   fs.writeFileSync(path.join(dst, `${key}.txt`), key);
+  // файлы подтверждения прав в Яндекс.Вебмастере и Google Search Console
+  for (const f of fs.readdirSync(path.join(root, 'tools', 'site-verify'))) fs.copyFileSync(path.join(root, 'tools', 'site-verify', f), path.join(dst, f));
 } else {
   fs.writeFileSync(path.join(dst, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 }

@@ -19,6 +19,8 @@ async function run(vp, label, opts = {}) {
     isMobile: vp.width < 700,
     hasTouch: vp.width < 700,
     reducedMotion: opts.reduced ? 'reduce' : 'no-preference',
+    // HOST_RULES='MAP annafatyanova.ru 37.140.192.74' — проверить сайт на хостинге до того, как заработает DNS
+    ...(process.env.HOST_RULES ? { args: ['--host-resolver-rules=' + process.env.HOST_RULES], ignoreHTTPSErrors: true } : {}),
   });
   const page = ctx.pages()[0] || (await ctx.newPage());
   await page.addInitScript(() => sessionStorage.clear());

@@ -186,6 +186,18 @@ SITE_URL=https://домен.ru node tools/pack.mjs   # сборка без baseP
 - Грабли Windows: PHP из winget лежит в папке с кириллицей в пути, и расширения (mbstring, gd) не грузятся. Решение: скопировать PHP в `raw/php` и запускать с `-c raw/php-test.ini` (`extension_dir` на `raw/php/ext`).
 - На GitHub Pages админки нет (там нет PHP). Демо продолжает работать на `public/content/site.json` из репозитория.
 
+## Боевой сайт: https://annafatyanova.ru (16.12.2026)
+
+Домен и хостинг Рег.ру («Хост-А», панель ispmanager) куплены на аккаунт Анны. Демо на GitHub Pages остаётся и по-прежнему закрыто от поисковиков.
+
+- Сборка: `SITE_URL=https://annafatyanova.ru node tools/pack.mjs`. С `SITE_URL` сайт открыт для индексации: `index, follow`, canonical, JSON-LD `Organization` из контактов `site.json`, `robots.txt` (закрыта `/admin/`), `sitemap.xml`, ключ IndexNow (`tools/indexnow-key.txt`) и файлы подтверждения Вебмастера и Search Console (`tools/site-verify/`). Без `SITE_URL` в `robots.txt` стоит `Disallow: /`.
+- Папка сайта на хостинге — `www/annafatyanova.ru`. Резервные копии, сессии и журнал входов лежат вне папки сайта, в `~/fatyanova-private` (`store_dir` в `admin/config.php`).
+- PHP 8.4 (FastCGI), GD с WebP, `upload_max_filesize`/`post_max_size` = 256M (стоит по умолчанию на тарифе). В панели включены «HTTP → HTTPS» и редирект с www.
+- Как заливали первый раз без SSH и FTP: архив без `media/` загрузили файловым менеджером панели и распаковали в «Shell-клиенте» панели. Фото и видео (766 файлов, 241 МБ) скачали туда же через `wget -i` с GitHub Pages и сверили по `sha256sum -c`.
+- Обновление кода: `update.zip` через файловый менеджер → «Извлечь». `content/site.json` и `content/uploads/` в нём нет.
+- Проверка до того, как заработал DNS: `HOST_RULES='MAP annafatyanova.ru <IP>' node tools/interact.mjs https://annafatyanova.ru/`. Админку на боевом PHP проверяли одноразовым скриптом (загрузка фото и видео, сохранение с копией) и сразу удалили его.
+- Пароль от админки Анны — в `raw/anna-admin-password.txt` (не в git).
+
 ## Деплой
 
 Живёт на **https://purich755.github.io/Fatyanova/** (репозиторий https://github.com/purich755/Fatyanova). Vercel в РФ блокируется, поэтому выбран GitHub Pages.
