@@ -16,6 +16,7 @@ const errs = [];
 page.on('pageerror', (e) => errs.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
 page.on('dialog', (d) => d.accept());
+page.on('requestfailed', (r) => console.log('   ! не загрузилось:', r.url().slice(0, 120), r.failure()?.errorText));
 
 // вход: неверный пароль, потом верный
 await page.goto(`${BASE}/admin/`);

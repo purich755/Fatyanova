@@ -48,7 +48,7 @@ export type SiteContent = {
   services: { title: string; text: string; photo: Img }[];
   join: { title: string; to: string; steps: string; terms: string; parents: string; cta: string };
   finale: { title: string; vkLabel: string; waLabel: string; photo: Img };
-  footer: { copy: string; photos: string };
+  footer: { copy: string; photos: string; legal?: string };
 };
 
 const BUILT = built as unknown as SiteContent;

@@ -38,6 +38,7 @@ const marck = localFont({ src: './fonts/marck.woff2', weight: '400', variable: '
 const url = process.env.NEXT_PUBLIC_SITE_URL || 'https://fatyanova.vercel.app';
 const indexable = process.env.NEXT_PUBLIC_INDEX === '1';
 const C = (built as unknown as SiteContent).contacts;
+const inn = (built as unknown as SiteContent).footer.legal?.match(/ИНН\s*(\d{10,12})/)?.[1];
 // карточка организации для поисковиков (Яндекс, Google): имя, город, телефон, почта, ВКонтакте
 const ld = {
   '@context': 'https://schema.org',
@@ -51,6 +52,7 @@ const ld = {
   email: C.email,
   address: { '@type': 'PostalAddress', addressLocality: C.city, addressCountry: 'RU' },
   sameAs: [C.vk].filter(Boolean),
+  ...(inn ? { taxID: inn, founder: { '@type': 'Person', name: 'Фатьянова Анна Александровна' } } : {}),
 };
 
 export const metadata: Metadata = {

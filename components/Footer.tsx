@@ -3,8 +3,6 @@
 import { PROGRAM, SITE as BRAND } from '@/lib/data';
 import { useContacts, useContent } from '@/lib/content';
 
-const PRIVACY = 'Политика конфиденциальности';
-
 export default function Footer() {
   const SITE = useContacts();
   const FOOTER = useContent().c.footer;
@@ -43,11 +41,9 @@ export default function Footer() {
       <div className="wrap foot-base mono-sm">
         <span>{FOOTER.copy}</span>
         <span>{FOOTER.photos}</span>
-        <a href="#" className="link-u">
-          {PRIVACY}
-        </a>
         <span aria-hidden="true">стр. 09 · конец программы</span>
       </div>
+      {FOOTER.legal && <p className="wrap foot-legal mono-sm">{FOOTER.legal}</p>}
     </footer>
   );
 }

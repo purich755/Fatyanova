@@ -2123,14 +2123,8 @@ html[data-bell='seen'] .pl {
 .cc-title em {
   color: var(--ramp);
 }
-.bow {
-  width: 150px;
-  height: auto;
-  margin: 22px 0 6px;
-  overflow: visible;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.4));
-}
 .cc-phone {
+  margin-top: 30px;
   font-family: var(--serif);
   font-size: clamp(30px, 3.2vw, 48px);
   line-height: 1.1;
@@ -2219,6 +2213,11 @@ html[data-bell='seen'] .pl {
   justify-content: space-between;
   gap: 10px 30px;
   padding-top: 20px;
+  color: var(--ink-soft);
+}
+/* реквизиты (самозанятая) — отдельной строкой под копирайтом */
+.foot-legal {
+  padding-top: 10px;
   color: var(--ink-soft);
 }
 @media (max-width: 899px) {
