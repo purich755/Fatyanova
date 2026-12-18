@@ -110,9 +110,9 @@ async function run(vp, label, opts = {}) {
   }
   const past = await page.evaluate(() => [...document.querySelectorAll('.past-item')].map((li) => li.querySelectorAll('.past-ph').length));
   ok('архив: у каждого события три кадра', past.length === 9 && past.every((n) => n === 3), past.join(','));
-  await go('#past-devyatova');
+  await go('.past-item');
   await page.waitForTimeout(700);
-  const pb = await page.locator('#past-devyatova .past-ph').first().boundingBox();
+  const pb = await page.locator('.past-item .past-ph').first().boundingBox();
   await page.mouse.click(pb.x + pb.width / 2, pb.y + pb.height / 2);
   await page.waitForTimeout(900);
   const pc = (await page.locator('.lb-count').textContent().catch(() => '')) || '';
